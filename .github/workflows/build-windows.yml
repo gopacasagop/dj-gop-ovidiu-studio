@@ -1,57 +1,67 @@
 name: Build DJ GOP Ovidiu Windows EXE
+
+
+
 on:
-push:
-branches: [ main, master ]
-workflow_dispatch:
+
+  push:
+
+    branches: [ main, master ]
+
+  workflow_dispatch:
+
+
+
 jobs:
-build-windows-exe:
-runs-on: windows-latest
+
+  build-windows-exe:
+
+    runs-on: windows-latest
+
+
+
     steps:
+
       - name: Checkout repository
+
         uses: actions/checkout@v4
 
+
+
       - name: Setup Node.js
+
         uses: actions/setup-node@v4
+
         with:
+
           node-version: '20'
 
+
+
       - name: Install dependencies
+
         run: npm install
 
-      - name: Generate Windows ICO icon from PNG
-        shell: powershell
-        run: |
-          New-Item -ItemType Directory -Force -Path build-resources | Out-Null
-          Add-Type -AssemblyName System.Drawing
-          $png = [System.Drawing.Bitmap]::FromFile("android-icons/ic_launcher_xxxhdpi.png")
-          $resized = New-Object System.Drawing.Bitmap($png, 256, 256)
-          $ms = New-Object System.IO.MemoryStream
-          $resized.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
-          $pngBytes = $ms.ToArray()
-          $fs = [System.IO.File]::OpenWrite("build-resources/icon.ico")
-          $bw = New-Object System.IO.BinaryWriter($fs)
-          $bw.Write([uint16]0)
-          $bw.Write([uint16]1)
-          $bw.Write([uint16]1)
-          $bw.Write([byte]0)
-          $bw.Write([byte]0)
-          $bw.Write([byte]0)
-          $bw.Write([byte]0)
-          $bw.Write([uint16]1)
-          $bw.Write([uint16]32)
-          $bw.Write([uint32]$pngBytes.Length)
-          $bw.Write([uint32]22)
-          $bw.Write($pngBytes)
-          $bw.Close()
-          $fs.Close()
-          $resized.Dispose()
-          $png.Dispose()
+
+
+      - name: Prepare Windows icon
+
+        run: mkdir build-resources && copy android-icons\icon_512.png build-resources\icon.png
+
+
 
       - name: Build Windows EXE (Portable & Installer)
-        run: npm run build:win
+
+        run: npx electron-builder --win portable nsis --config.win.icon=build-resources/icon.png
+
+
 
       - name: Upload Windows EXE Artifacts
+
         uses: actions/upload-artifact@v4
+
         with:
+
           name: DJ-GOP-Ovidiu-Studio-Windows-EXE
+
           path: dist-win/*.exe
