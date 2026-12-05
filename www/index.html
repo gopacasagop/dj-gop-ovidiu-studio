@@ -1,0 +1,3517 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DJ GOP Ovidiu" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+  <link id="dynamic-manifest" rel="manifest" />
+  <title>DJ GOP Ovidiu Studio - Player Multimedia 9:16</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyan: #00f0ff;
+      --purple: #b829ea;
+      --orange: #ff6b00;
+      --bg-studio: #090b12;
+      --panel-bg: #111524;
+      --panel-border: #1e2640;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #040508;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Strict 9:16 Studio Frame */
+    #studio-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 450px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #0d111f 0%, #080a12 100%);
+      border-left: 1px solid #1e2640;
+      border-right: 1px solid #1e2640;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.08);
+    }
+
+    @media (min-width: 500px) and (min-height: 780px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 20%, #151c33 0%, #040508 75%);
+      }
+      #studio-shell {
+        height: min(96dvh, 880px);
+        aspect-ratio: 9 / 16;
+        max-width: 460px;
+        border-radius: 22px;
+        border: 1px solid #283356;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 30px rgba(184, 41, 234, 0.14);
+      }
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 20, 35, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c385e;
+      border-radius: 9999px;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #1d2642;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #00f0ff;
+      margin-top: -4.5px;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+      border: 1.5px solid #ffffff;
+    }
+
+    /* Crossfader Fader Cap */
+    #crossfader-range::-webkit-slider-runnable-track {
+      height: 8px;
+      background: linear-gradient(90deg, rgba(0,240,255,0.28) 0%, rgba(184,41,234,0.35) 50%, rgba(255,107,0,0.28) 100%);
+      border: 1px solid #2d3b66;
+    }
+    #crossfader-range::-webkit-slider-thumb {
+      width: 24px;
+      height: 18px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #f8fafc 0%, #94a3b8 100%);
+      border: 1px solid #0f172a;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+    }
+
+    /* Ending Soon Warning Animation (<15s) */
+    @keyframes flashWarningRed {
+      0%, 100% {
+        background-color: rgba(220, 38, 38, 0.22);
+        border-color: rgba(239, 68, 68, 0.9);
+        color: #fca5a5;
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+      }
+      50% {
+        background-color: rgba(220, 38, 38, 0.55);
+        border-color: #ffffff;
+        color: #ffffff;
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
+      }
+    }
+    .ending-warning {
+      animation: flashWarningRed 0.75s infinite ease-in-out !important;
+    }
+
+    /* Drag Over Highlights */
+    .drag-over-target {
+      outline: 2px dashed #00f0ff !important;
+      background-color: rgba(0, 240, 255, 0.1) !important;
+    }
+
+    /* Compact Truncate for Long Track Titles */
+    .track-title-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    /* Glowing Active Mode Pills */
+    .mode-btn-active-cyan {
+      background: rgba(0, 240, 255, 0.2) !important;
+      border-color: #00f0ff !important;
+      color: #00f0ff !important;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+    }
+    .mode-btn-active-purple {
+      background: rgba(184, 41, 234, 0.24) !important;
+      border-color: #d946ef !important;
+      color: #f0abfc !important;
+      box-shadow: 0 0 8px rgba(184, 41, 234, 0.35);
+    }
+    .mode-btn-active-orange {
+      background: rgba(255, 107, 0, 0.24) !important;
+      border-color: #ff6b00 !important;
+      color: #fdba74 !important;
+      box-shadow: 0 0 8px rgba(255, 107, 0, 0.35);
+    }
+
+    /* Winamp Style Vertical EQ Sliders */
+    .eq-slider-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 82px;
+      width: 100%;
+    }
+    .eq-vertical-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 68px;
+      height: 16px;
+      transform: rotate(-90deg);
+      transform-origin: center;
+      margin: 26px 0;
+      background: transparent;
+    }
+    .eq-vertical-range::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00f0ff 0%, #b829ea 50%, #ff6b00 100%);
+    }
+    .eq-vertical-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 10px;
+      border-radius: 2px;
+      background: #f8fafc;
+      border: 1px solid #0f172a;
+      margin-top: -3px;
+      box-shadow: 0 0 6px rgba(0, 240, 255, 0.85);
+    }
+  </style>
+</head>
+<body>
+  <!-- Native HTML5 Audio Elements (Kept 100% Native for setSinkId() & reliable stereo output) -->
+  <audio id="audio-deck-1" preload="auto" playsinline></audio>
+  <audio id="audio-deck-2" preload="auto" playsinline></audio>
+  <audio id="audio-jingle" preload="auto" playsinline></audio>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="input-files" accept="audio/*" multiple class="hidden" />
+  <input type="file" id="input-folder" webkitdirectory directory multiple class="hidden" />
+  <input type="file" id="input-playlist-file" accept=".txt,.m3u,.m3u8,.pls,.xspf,.csv,.json" class="hidden" />
+  <input type="file" id="input-jingle-files" accept="audio/*" multiple class="hidden" />
+  <input type="file" id="input-jingle-folder" webkitdirectory directory multiple class="hidden" />
+  <input type="file" id="input-backup-json" accept=".json" class="hidden" />
+  <input type="file" id="input-pad-audio" accept="audio/*" class="hidden" />
+
+  <!-- Main 9:16 Studio Container -->
+  <div id="studio-shell">
+    <!-- Toast Notification Banner -->
+    <div id="toast-box" class="pointer-events-none fixed top-3 left-1/2 -translate-x-1/2 z-50 transition-all duration-200 opacity-0 -translate-y-2 max-w-[92vw]">
+      <div id="toast-msg" class="px-3 py-1.5 rounded-full bg-slate-900/95 border border-cyan-400/60 text-cyan-200 text-[11px] font-medium shadow-lg backdrop-blur text-center">
+        DJ GOP Ovi Ready
+      </div>
+    </div>
+
+    <!-- Modal Personalizare Pad Soundboard (F1-F8) -->
+    <div id="sfx-edit-modal" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="w-full max-w-[360px] rounded-2xl bg-[#111629] border border-purple-500/50 p-3.5 shadow-2xl flex flex-col gap-2.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <div class="flex items-center gap-1.5">
+            <span id="sfx-modal-key-badge" class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400/50 font-mono-tech text-xs font-extrabold text-purple-200">F1</span>
+            <h3 class="text-xs font-bold text-white">Personalizare Buton Soundboard</h3>
+          </div>
+          <button id="sfx-modal-close" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">✕</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <div class="col-span-1">
+            <label class="block text-[9px] text-slate-400 mb-1">Iconiță</label>
+            <input id="sfx-edit-icon" type="text" maxlength="4" value="📯" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-center text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="col-span-3">
+            <label class="block text-[9px] text-slate-400 mb-1">Nume Buton (ex. Salutare!, Dedicație)</label>
+            <input id="sfx-edit-label" type="text" maxlength="22" placeholder="Nume buton..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="text-slate-400">Sursă audio curentă:</span>
+            <span id="sfx-edit-source-name" class="font-semibold text-cyan-300 truncate max-w-[175px]">Sintetizator Studio</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="sfx-edit-upload-btn" class="flex-1 py-1.5 px-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-[10px] font-bold text-cyan-200">
+              📁 Încarcă Sunet (.mp3/.wav)
+            </button>
+            <button id="sfx-edit-reset-sound-btn" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-300" title="Revino la sunetul sintetizat">
+              ↺ Implicit
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-[10px] text-slate-300 mb-1">
+            <span>Volum Pad</span>
+            <span id="sfx-edit-vol-val" class="font-mono-tech text-purple-300 font-bold">100%</span>
+          </div>
+          <input id="sfx-edit-vol" type="range" min="10" max="150" value="100" class="w-full" />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800">
+          <button id="sfx-edit-preview-btn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[10px] font-bold text-amber-200">
+            🔊 Testează
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button id="sfx-edit-cancel-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">
+              Anulează
+            </button>
+            <button id="sfx-edit-save-btn" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-600 text-[10px] font-extrabold text-white shadow">
+              💾 Salvează
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Informații Autor (DJ GOP Ovidiu) -->
+    <div id="author-info-modal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[340px] rounded-2xl bg-gradient-to-b from-[#131a30] to-[#0b0f1d] border border-cyan-400/50 p-4 shadow-2xl flex flex-col items-center text-center gap-3">
+        <div class="w-20 h-20 rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-lg shadow-cyan-500/20 bg-slate-950 flex items-center justify-center relative">
+          <img id="author-modal-custom-img" alt="DJ GOP Ovidiu Studio" class="hidden w-full h-full object-cover" />
+          <svg id="author-modal-default-svg" viewBox="0 0 100 100" class="w-full h-full">
+            <defs>
+              <radialGradient id="studioBgGradModal" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#ffb703" />
+                <stop offset="55%" stop-color="#0f172a" />
+                <stop offset="100%" stop-color="#020617" />
+              </radialGradient>
+              <linearGradient id="neonRingGradModal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff8c00" />
+                <stop offset="50%" stop-color="#00f0ff" />
+                <stop offset="100%" stop-color="#b829ea" />
+              </linearGradient>
+            </defs>
+            <rect width="100" height="100" rx="18" fill="url(#studioBgGradModal)" />
+            <circle cx="50" cy="48" r="34" fill="none" stroke="url(#neonRingGradModal)" stroke-width="4" />
+            <!-- Headphones & Studio Mic -->
+            <path d="M24 50 C24 30, 76 30, 76 50" fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
+            <rect x="19" y="43" width="9" height="18" rx="4" fill="#00f0ff" />
+            <rect x="72" y="43" width="9" height="18" rx="4" fill="#ff8c00" />
+            <rect x="41" y="29" width="18" height="28" rx="9" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
+            <line x1="43" y1="36" x2="57" y2="36" stroke="#475569" stroke-width="1.8" />
+            <line x1="43" y1="42" x2="57" y2="42" stroke="#475569" stroke-width="1.8" />
+            <line x1="43" y1="48" x2="57" y2="48" stroke="#475569" stroke-width="1.8" />
+            <!-- Wood Banner -->
+            <rect x="12" y="57" width="76" height="22" rx="5" fill="#3e2723" stroke="#f59e0b" stroke-width="1.5" />
+            <text x="50" y="67" text-anchor="middle" fill="#fef08a" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">DJ GOP</text>
+            <text x="50" y="76" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="700" font-family="Inter, sans-serif">Ovidiu Studio</text>
+          </svg>
+        </div>
+
+        <div class="space-y-1">
+          <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-[9px] font-bold uppercase tracking-wider text-cyan-300">
+            Informații Aplicație
+          </span>
+          <h3 class="text-sm font-extrabold text-white leading-snug pt-1">
+            Aplicație creată de<br/>
+            <span class="text-amber-300 text-base">DJ GOP Ovidiu</span>
+          </h3>
+          <p class="text-xs font-mono-tech font-bold text-cyan-300 pt-0.5">
+            Telefon +40 766 517 650
+          </p>
+        </div>
+
+        <div class="w-full grid grid-cols-2 gap-1.5 pt-1">
+          <a href="tel:+40766517650" class="py-1.5 px-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-[10px] font-bold text-emerald-200 flex items-center justify-center gap-1">
+            📞 Sună acum
+          </a>
+          <button id="btn-copy-author-phone" class="py-1.5 px-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-[10px] font-bold text-cyan-200">
+            📋 Copiază Nr.
+          </button>
+        </div>
+
+        <div class="w-full pt-1 border-t border-slate-800/90 flex items-center justify-between gap-1.5">
+          <button id="btn-set-custom-logo" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[9px] font-semibold text-amber-200">
+            🖼️ Încarcă Poza Ta (.jpg)
+          </button>
+          <button id="btn-install-pwa-modal" class="py-1.5 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[9px] font-bold text-amber-200">
+            📲 Instalează
+          </button>
+          <button id="author-modal-close" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-600 text-[10px] font-extrabold text-white">
+            Închide
+          </button>
+        </div>
+        <input type="file" id="input-custom-logo" accept="image/*" class="hidden" />
+      </div>
+    </div>
+
+    <!-- 1. TOP STUDIO HEADER -->
+    <header class="px-2 py-1.5 bg-[#0b0f1d] border-b border-slate-800/90 flex items-center justify-between gap-1 shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button id="btn-author-logo" title="Aplicație creată de DJ GOP Ovidiu • Telefon +40 766 517 650" class="w-8 h-8 rounded-xl overflow-hidden border border-amber-400/60 shadow-md shadow-cyan-500/20 shrink-0 relative group active:scale-95 transition focus:outline-none focus:ring-2 focus:ring-cyan-400">
+          <img id="header-custom-logo-img" alt="DJ GOP Ovidiu Studio" class="hidden w-full h-full object-cover" />
+          <svg id="header-default-logo-svg" viewBox="0 0 100 100" class="w-full h-full">
+            <defs>
+              <radialGradient id="studioBgGradHdr" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#ffb703" />
+                <stop offset="55%" stop-color="#0f172a" />
+                <stop offset="100%" stop-color="#020617" />
+              </radialGradient>
+              <linearGradient id="neonRingGradHdr" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff8c00" />
+                <stop offset="50%" stop-color="#00f0ff" />
+                <stop offset="100%" stop-color="#b829ea" />
+              </linearGradient>
+            </defs>
+            <rect width="100" height="100" rx="18" fill="url(#studioBgGradHdr)" />
+            <circle cx="50" cy="48" r="34" fill="none" stroke="url(#neonRingGradHdr)" stroke-width="4.5" />
+            <path d="M24 50 C24 30, 76 30, 76 50" fill="none" stroke="#e2e8f0" stroke-width="5.5" stroke-linecap="round" />
+            <rect x="18" y="42" width="10" height="19" rx="4" fill="#00f0ff" />
+            <rect x="72" y="42" width="10" height="19" rx="4" fill="#ff8c00" />
+            <rect x="40" y="28" width="20" height="29" rx="9" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+            <rect x="10" y="57" width="80" height="24" rx="5" fill="#3e2723" stroke="#f59e0b" stroke-width="1.8" />
+            <text x="50" y="68" text-anchor="middle" fill="#fef08a" font-size="10.5" font-weight="900" font-family="Inter, sans-serif">DJ GOP</text>
+            <text x="50" y="77.5" text-anchor="middle" fill="#fde68a" font-size="7.8" font-weight="800" font-family="Inter, sans-serif">Ovidiu</text>
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1">
+            <h1 class="text-xs font-extrabold tracking-tight text-white truncate">DJ GOP Ovi</h1>
+            <span id="on-air-badge" class="px-1 py-0.2 rounded bg-black/75 border border-cyan-500/30 text-[8px] font-mono-tech font-bold text-cyan-300 flex items-center gap-1 shrink-0">
+              <span id="on-air-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              ON AIR
+            </span>
+            <span id="master-live-clock" class="px-1 py-0.2 rounded bg-black/75 border border-white/10 text-[8px] font-mono-tech text-amber-300 shrink-0">
+              00:00:00
+            </span>
+          </div>
+          <p id="audio-routing-status" class="text-[9px] text-slate-400 truncate">Win/Android Multi-Deck Studio</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-install-app" title="Instalează DJ GOP Ovidiu Studio ca aplicație pe Windows sau Android" class="px-1.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-[9px] font-extrabold text-amber-200 transition active:scale-95">
+          📲 Instalează
+        </button>
+        <button id="btn-test-sound" title="Testează ieșirea audio și deblochează sunetul" class="px-1.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-[9px] font-bold text-emerald-200 transition active:scale-95">
+          🔊 Test
+        </button>
+        <button id="btn-load-demo" title="Generează piese stereo WAV & jingle-uri și le încarcă în P1 și P2" class="px-2 py-1 rounded-lg bg-gradient-to-r from-cyan-500/25 to-purple-500/25 hover:from-cyan-500/35 hover:to-purple-500/35 border border-cyan-400/50 text-[9px] font-bold text-cyan-200 transition active:scale-95">
+          ✨ Demo
+        </button>
+        <button id="btn-export-backup" title="Exportă Backup JSON (setări, playlist, istoric)" class="px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-200">
+          💾
+        </button>
+        <button id="btn-import-backup" title="Importă Backup JSON" class="px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-200">
+          📂
+        </button>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE STUDIO WORKSPACE -->
+    <main class="flex-1 flex flex-col min-h-0 overflow-y-auto px-2 py-1.5 gap-1.5">
+
+      <!-- 3. DUAL DECKS (PLAYER 1 & PLAYER 2 SIDE-BY-SIDE IN 9:16) -->
+      <section class="grid grid-cols-2 gap-1.5 shrink-0">
+        <!-- PLAYER 1 CARD -->
+        <div id="deck-card-1" data-deck="1" class="rounded-xl bg-[#111627] border border-cyan-500/30 p-1.5 flex flex-col gap-1 transition-all">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-[10px] font-extrabold text-cyan-300">P1</span>
+              <button id="target-deck-1" class="px-1.5 py-0.5 rounded border border-cyan-400 bg-cyan-500/25 text-[9px] font-bold text-cyan-200 transition">
+                🎯 Activ
+              </button>
+            </div>
+            <!-- Individual VU Meter P1 -->
+            <div class="w-12 h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/80 p-[1px]">
+              <div id="vu-bar-1" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-purple-400 to-orange-500 rounded-full transition-all duration-75"></div>
+            </div>
+          </div>
+
+          <!-- Track Title & Time -->
+          <div id="deck-title-1" class="track-title-wrap text-[10px] font-semibold text-slate-100 bg-slate-950/70 px-1.5 py-0.5 rounded border border-slate-800/80" title="Nicio piesă încărcată">
+            Apasă ✨ Demo sau [1]
+          </div>
+
+          <div id="deck-time-box-1" class="flex items-center justify-between text-[9px] font-mono-tech px-1 py-0.5 rounded bg-slate-900/80 border border-slate-800 text-slate-300">
+            <span id="deck-cur-1">00:00</span>
+            <span id="deck-rem-1" class="text-cyan-300">-00:00</span>
+          </div>
+
+          <!-- Seekbar -->
+          <input id="deck-seek-1" type="range" min="0" max="1000" value="0" class="w-full" />
+
+          <!-- Transport Controls -->
+          <div class="grid grid-cols-4 gap-1">
+            <button id="deck-prev-1" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">⏮</button>
+            <button id="deck-play-1" class="py-1 rounded-lg bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/50 text-[11px] font-bold text-cyan-200 active:scale-95">▶</button>
+            <button id="deck-stop-1" class="py-1 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-[11px] font-bold text-slate-200 active:scale-95">⏹</button>
+            <button id="deck-next-1" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">⏭</button>
+          </div>
+
+          <!-- Mode Toggles -->
+          <div class="grid grid-cols-4 gap-0.5">
+            <button id="deck-rnd-1" title="Random Playlist" class="py-0.5 rounded border border-slate-700/80 bg-slate-900/90 text-[9px] text-slate-400">🔀</button>
+            <button id="deck-rep-1" title="Repetă Playlist" class="py-0.5 rounded border border-slate-700/80 bg-slate-900/90 text-[9px] text-slate-400">🔁</button>
+            <button id="deck-rep1-1" title="Repetă 1 Melodie" class="py-0.5 rounded border border-slate-700/80 bg-slate-900/90 text-[8px] font-semibold text-slate-400">🔂1</button>
+            <button id="deck-stopafter-1" title="Oprește după piesa curentă" class="py-0.5 rounded border border-slate-700/80 bg-slate-900/90 text-[8px] font-semibold text-slate-400">⏹1</button>
+          </div>
+
+          <!-- Base Volume -->
+          <div class="space-y-1 pt-0.5 border-t border-slate-800/80">
+            <div class="flex items-center justify-between text-[9px] text-slate-400">
+              <span>Volum</span>
+              <span id="deck-vol-val-1" class="font-mono-tech text-cyan-300">100%</span>
+            </div>
+            <input id="deck-vol-1" type="range" min="0" max="100" value="100" class="w-full" />
+          </div>
+
+          <!-- Sound Card Routing (Shown dynamically when multi-output supported) -->
+          <select id="deck-sink-1" title="Placă sunet Player 1" class="hidden w-full bg-slate-950 border border-slate-700/80 rounded px-1 py-0.5 text-[9px] text-slate-300 truncate">
+            <option value="">🔊 Ieșire Sistem Implicită</option>
+          </select>
+        </div>
+
+        <!-- PLAYER 2 CARD -->
+        <div id="deck-card-2" data-deck="2" class="rounded-xl bg-[#111627] border border-orange-500/30 p-1.5 flex flex-col gap-1 transition-all">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-[10px] font-extrabold text-orange-300">P2</span>
+              <button id="target-deck-2" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-[9px] font-semibold text-slate-400 transition">
+                🎯 Activ
+              </button>
+            </div>
+            <!-- Individual VU Meter P2 -->
+            <div class="w-12 h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/80 p-[1px]">
+              <div id="vu-bar-2" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-purple-400 to-orange-500 rounded-full transition-all duration-75"></div>
+            </div>
+          </div>
+
+          <!-- Track Title & Time -->
+          <div id="deck-title-2" class="track-title-wrap text-[10px] font-semibold text-slate-100 bg-slate-950/70 px-1.5 py-0.5 rounded border border-slate-800/80" title="Nicio piesă încărcată">
+            Apasă ✨ Demo sau [2]
+          </div>
+
+          <div id="deck-time-box-2" class="flex items-center justify-between text-[9px] font-mono-tech px-1 py-0.5 rounded bg-slate-900/80 border border-slate-800 text-slate-300">
+            <span id="deck-cur-2">00:00</span>
+            <span id="deck-rem-2" class="text-orange-300">-00:00</span>
+          </div>
+
+          <!-- Seekbar -->
+          <input id="deck-seek-2" type="range" min="0" max="1000" value="0" class="w-full" />
+
+          <!-- Transport Controls -->
+          <div class="grid grid-cols-4 gap-1">
+            <button id="deck-prev-2" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">⏮</button>
+            <button id="deck-play-2" class="py-1 rounded-lg bg-orange-500/25 hover:bg-orange-500/40 border border-orange-400/50 text-[11px] font-bold text-orange-200 active:scale-95">▶</button>
+            <button id="deck-stop-2" class="py-1 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-[11px] font-bold text-slate-200 active:scale-95">⏹</button>
+            <button id="deck-next-2" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">⏭</button>
+          </div>
+
+          <!-- Mode Toggles -->
+          <div class="grid grid-cols-4 gap-0.5">
+            <button id="deck-rnd-2" title="Random Playlist" class="py-0.5 rounded border border-slate-700/80 bg-slate-900/90 text-[9px] text-slate-400">🔀</button>
+            <button id="deck-rep-2" title="Repetă Playlist" class="py-0.5 rounded border border-slate-700/80 bg-slate-900/90 text-[9px] text-slate-400">🔁</button>
+            <button id="deck-rep1-2" title="Repetă 1 Melodie" class="py-0.5 rounded border border-slate-700/80 bg-slate-900/90 text-[8px] font-semibold text-slate-400">🔂1</button>
+            <button id="deck-stopafter-2" title="Oprește după piesa curentă" class="py-0.5 rounded border border-slate-700/80 bg-slate-900/90 text-[8px] font-semibold text-slate-400">⏹1</button>
+          </div>
+
+          <!-- Base Volume -->
+          <div class="space-y-1 pt-0.5 border-t border-slate-800/80">
+            <div class="flex items-center justify-between text-[9px] text-slate-400">
+              <span>Volum</span>
+              <span id="deck-vol-val-2" class="font-mono-tech text-orange-300">100%</span>
+            </div>
+            <input id="deck-vol-2" type="range" min="0" max="100" value="100" class="w-full" />
+          </div>
+
+          <!-- Sound Card Routing (Shown dynamically when multi-output supported) -->
+          <select id="deck-sink-2" title="Placă sunet Player 2" class="hidden w-full bg-slate-950 border border-slate-700/80 rounded px-1 py-0.5 text-[9px] text-slate-300 truncate">
+            <option value="">🔊 Ieșire Sistem Implicită</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- 4. MIXER CROSSFADER & AUTO-MIX BAR -->
+      <section class="rounded-xl bg-[#111627] border border-purple-500/30 px-2 py-1.5 shrink-0 flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-1 text-[9px]">
+          <div class="flex items-center gap-1">
+            <span class="text-slate-400 font-semibold">STÂNGA:</span>
+            <select id="xfader-left-assign" class="bg-slate-950 border border-cyan-500/40 rounded px-1 py-0.5 text-cyan-300 font-bold">
+              <option value="1" selected>P1</option>
+              <option value="2">P2</option>
+            </select>
+          </div>
+
+          <button id="xfader-center-btn" class="px-2 py-0.5 rounded-md bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/50 text-purple-200 font-mono-tech font-bold">
+            50% CENTRU
+          </button>
+
+          <div class="flex items-center gap-1">
+            <span class="text-slate-400 font-semibold">DREAPTA:</span>
+            <select id="xfader-right-assign" class="bg-slate-950 border border-orange-500/40 rounded px-1 py-0.5 text-orange-300 font-bold">
+              <option value="1">P1</option>
+              <option value="2" selected>P2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="xfader-left-pct" class="text-[9px] font-mono-tech text-cyan-300 w-8 text-right">100%</span>
+          <input id="crossfader-range" type="range" min="0" max="100" value="50" class="flex-1" />
+          <span id="xfader-right-pct" class="text-[9px] font-mono-tech text-orange-300 w-8">100%</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-1 pt-0.5 border-t border-slate-800/80 text-[9px]">
+          <div class="flex items-center gap-1">
+            <span class="text-slate-400">Auto-Mix:</span>
+            <select id="automix-mode" class="bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-amber-300 font-semibold">
+              <option value="0">Oprit</option>
+              <option value="5">5 sec Fade</option>
+              <option value="10">10 sec Fade</option>
+              <option value="15">15 sec Fade</option>
+              <option value="20">20 sec Fade</option>
+            </select>
+          </div>
+          <span id="automix-status" class="text-[9px] text-slate-400 truncate">Crossfade manual activ</span>
+        </div>
+      </section>
+
+      <!-- 5. PLAYER 3 — JINGLES AUTOMATE + AUTO-DUCKING -->
+      <section class="rounded-xl bg-[#111627] border border-amber-500/35 px-2 py-1.5 shrink-0 flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-[10px] font-extrabold text-amber-300">P3 JINGLES</span>
+            <span id="jingle-count-badge" class="text-[9px] font-mono-tech text-slate-400">(0)</span>
+            <!-- VU Meter P3 -->
+            <div class="w-10 h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/80 p-[1px]">
+              <div id="vu-bar-3" class="h-full w-0 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-75"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button id="jingle-now-btn" class="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/60 text-[9px] font-bold text-amber-200 active:scale-95">
+              ⚡ Acum
+            </button>
+            <button id="jingle-stop-btn" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-900/50 border border-slate-700 text-[9px] font-bold text-slate-200">
+              ⏹
+            </button>
+            <button id="jingle-load-btn" title="Încarcă fișiere Jingle" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[9px] text-cyan-300">
+              +Fiș
+            </button>
+            <button id="jingle-folder-btn" title="Încarcă dosar Jingles" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[9px] text-purple-300">
+              +Dos
+            </button>
+          </div>
+        </div>
+
+        <div id="jingle-now-playing" class="track-title-wrap text-[9px] text-amber-200/90 bg-slate-950/70 px-1.5 py-0.5 rounded border border-slate-800/80">
+          Pregătit — încarcă jingle-uri sau apasă ✨ Demo
+        </div>
+
+        <div class="grid grid-cols-12 gap-1 items-center text-[9px]">
+          <!-- Auto Timer Toggle & Interval -->
+          <div class="col-span-5 flex items-center gap-1">
+            <button id="jingle-auto-toggle" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-300 font-semibold">
+              ⏱ Auto: OFF
+            </button>
+            <input id="jingle-interval-min" type="number" min="1" max="30" value="5" title="Interval în minute (1-30)" class="w-9 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-center font-mono-tech text-amber-300" />
+            <span class="text-slate-400">m</span>
+          </div>
+
+          <!-- Countdown Display & Mode -->
+          <div class="col-span-4 flex items-center justify-center gap-1">
+            <span id="jingle-countdown" class="font-mono-tech font-bold text-amber-300 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">05:00</span>
+            <button id="jingle-order-mode" title="Mod redare Jingles: Ordine sau Random" class="px-1 py-0.5 rounded bg-slate-800 border border-slate-700 text-[9px] text-slate-200">
+              🔁Ord
+            </button>
+          </div>
+
+          <!-- Auto-Ducking Toggle -->
+          <div class="col-span-3 flex justify-end">
+            <button id="jingle-duck-toggle" title="Scade muzica P1/P2 la 25% când intră un jingle" class="px-1.5 py-0.5 rounded border border-cyan-400/50 bg-cyan-500/20 text-cyan-200 font-semibold">
+              🦆 Duck
+            </button>
+          </div>
+        </div>
+
+        <!-- Jingle Volume & Output Sink -->
+        <div class="flex items-center gap-1.5 pt-0.5 border-t border-slate-800/80">
+          <div class="flex-1 flex items-center gap-1">
+            <span class="text-[9px] text-slate-400">Vol:</span>
+            <input id="jingle-vol" type="range" min="0" max="100" value="100" class="flex-1" />
+            <span id="jingle-vol-val" class="text-[9px] font-mono-tech text-amber-300 w-7">100%</span>
+          </div>
+          <select id="jingle-sink" title="Placă sunet Jingles" class="hidden w-1/2 bg-slate-950 border border-slate-700/80 rounded px-1 py-0.5 text-[9px] text-slate-300 truncate">
+            <option value="">🔊 Ieșire Sistem Implicită</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- QUICK DRAWER TOGGLES (SOUNDBOARD & WINAMP 10-BAND EQUALIZER) -->
+      <section class="grid grid-cols-2 gap-1.5 shrink-0">
+        <button id="toggle-soundboard-btn" class="px-2 py-1 rounded-xl bg-[#111627] hover:bg-slate-800/90 border border-purple-500/40 flex items-center justify-between text-[9px] font-bold text-purple-200 transition">
+          <span>🎛️ Soundboard (F1–F8)</span>
+          <span id="soundboard-chevron" class="font-mono-tech text-cyan-300">▼ Ascunde</span>
+        </button>
+        <button id="toggle-eq-btn" class="px-2 py-1 rounded-xl bg-[#111627] hover:bg-slate-800/90 border border-cyan-500/40 flex items-center justify-between text-[9px] font-bold text-cyan-200 transition">
+          <span>🎚️ Equalizer DJ GOP Ovidiu</span>
+          <span id="eq-chevron" class="font-mono-tech text-amber-300">▶ Arată</span>
+        </button>
+      </section>
+
+      <!-- 6A. DJ GOP OVIDIU 10-BAND EQUALIZER (COLLAPSIBLE, ON/OFF, PER-SONG SAVE & 5 USER SLOTS) -->
+      <section id="equalizer-section" class="hidden rounded-xl bg-[#111627] border border-cyan-500/40 px-2 py-1.5 shrink-0 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-1 flex-wrap">
+          <div class="flex items-center gap-1">
+            <button id="eq-power-btn" class="px-2 py-0.5 rounded border border-slate-700 bg-slate-900 text-[9px] font-extrabold text-slate-300 transition">
+              ⏻ EQ: OFF
+            </button>
+            <button id="eq-flat-btn" title="Resetează toate benzile la 0 dB" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[9px] font-semibold text-slate-200">
+              0 dB Flat
+            </button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="eq-save-track-btn" title="Salvează reglajul EQ pentru melodia care cântă acum" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-[9px] font-bold text-emerald-200 active:scale-95">
+              💾 Salvare Piesă
+            </button>
+            <button id="eq-clear-track-btn" title="Șterge EQ-ul salvat pentru piesa curentă" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-900/60 border border-slate-700 text-[9px] text-slate-300">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Active EQ Song Badge -->
+        <div class="flex items-center justify-between gap-1 px-1.5 py-0.5 rounded bg-slate-950/80 border border-slate-800 text-[8px]">
+          <span class="text-slate-400 shrink-0">Profil activ:</span>
+          <span id="eq-active-song-label" class="font-semibold text-cyan-300 truncate">Manual / Implicit</span>
+        </div>
+
+        <!-- 5 Custom Saved EQ Modes (Mod 1 - Mod 5) -->
+        <div class="grid grid-cols-5 gap-1">
+          <div class="flex items-center rounded bg-slate-900 border border-slate-700/90 overflow-hidden">
+            <button data-eq-slot-load="0" class="flex-1 py-0.5 px-1 text-[8px] font-bold text-slate-200 hover:bg-cyan-500/20 truncate" title="Aplică Mod 1">Mod 1</button>
+            <button data-eq-slot-save="0" class="px-1 py-0.5 bg-slate-800 hover:bg-amber-500/30 text-[8px] text-amber-300" title="Salvează reglajul curent în Mod 1">💾</button>
+          </div>
+          <div class="flex items-center rounded bg-slate-900 border border-slate-700/90 overflow-hidden">
+            <button data-eq-slot-load="1" class="flex-1 py-0.5 px-1 text-[8px] font-bold text-slate-200 hover:bg-cyan-500/20 truncate" title="Aplică Mod 2">Mod 2</button>
+            <button data-eq-slot-save="1" class="px-1 py-0.5 bg-slate-800 hover:bg-amber-500/30 text-[8px] text-amber-300" title="Salvează reglajul curent în Mod 2">💾</button>
+          </div>
+          <div class="flex items-center rounded bg-slate-900 border border-slate-700/90 overflow-hidden">
+            <button data-eq-slot-load="2" class="flex-1 py-0.5 px-1 text-[8px] font-bold text-slate-200 hover:bg-cyan-500/20 truncate" title="Aplică Mod 3">Mod 3</button>
+            <button data-eq-slot-save="2" class="px-1 py-0.5 bg-slate-800 hover:bg-amber-500/30 text-[8px] text-amber-300" title="Salvează reglajul curent în Mod 3">💾</button>
+          </div>
+          <div class="flex items-center rounded bg-slate-900 border border-slate-700/90 overflow-hidden">
+            <button data-eq-slot-load="3" class="flex-1 py-0.5 px-1 text-[8px] font-bold text-slate-200 hover:bg-cyan-500/20 truncate" title="Aplică Mod 4">Mod 4</button>
+            <button data-eq-slot-save="3" class="px-1 py-0.5 bg-slate-800 hover:bg-amber-500/30 text-[8px] text-amber-300" title="Salvează reglajul curent în Mod 4">💾</button>
+          </div>
+          <div class="flex items-center rounded bg-slate-900 border border-slate-700/90 overflow-hidden">
+            <button data-eq-slot-load="4" class="flex-1 py-0.5 px-1 text-[8px] font-bold text-slate-200 hover:bg-cyan-500/20 truncate" title="Aplică Mod 5">Mod 5</button>
+            <button data-eq-slot-save="4" class="px-1 py-0.5 bg-slate-800 hover:bg-amber-500/30 text-[8px] text-amber-300" title="Salvează reglajul curent în Mod 5">💾</button>
+          </div>
+        </div>
+
+        <!-- Winamp 10-Band Vertical Sliders (60Hz -> 16kHz) -->
+        <div id="eq-bands-grid" class="grid grid-cols-10 gap-0.5 bg-slate-950/90 border border-slate-800 rounded-lg p-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- 6B. SOUNDBOARD / QUICK SFX PADS (F1 - F8) -->
+      <section id="soundboard-section" class="rounded-xl bg-[#111627] border border-slate-800 px-2 py-1.5 shrink-0">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[9px] font-bold uppercase tracking-wider text-purple-300">🎛️ Soundboard Live (F1–F8)</span>
+          <span class="text-[8px] text-slate-400">Apasă ✏️ pe orice pad pentru nume & sunet</span>
+        </div>
+        <div id="sfx-pads-grid" class="grid grid-cols-4 gap-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- 7. COMMON PLAYLIST, FIFO PRIORITY QUEUE & HISTORY (LAST 100) -->
+      <section id="playlist-dropzone" class="flex-1 min-h-[185px] rounded-xl bg-[#111627] border border-slate-800 flex flex-col overflow-hidden">
+        <!-- Tabs & Upload Toolbar -->
+        <div class="p-1.5 bg-slate-950/70 border-b border-slate-800 flex flex-col gap-1 shrink-0">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1 flex-wrap">
+              <button id="tab-playlist" class="px-1.5 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/50 text-[9px] font-bold text-cyan-200">
+                Playlist (<span id="count-playlist">0</span>)
+              </button>
+              <button id="tab-queue" class="px-1.5 py-0.5 rounded-md bg-slate-900 border border-amber-500/40 text-[9px] font-bold text-amber-300">
+                ⏭ Urmează (<span id="count-queue">0</span>)
+              </button>
+              <button id="tab-history" class="px-1.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[9px] font-semibold text-slate-400">
+                Istoric (<span id="count-history">0</span>)
+              </button>
+              <button id="tab-jingles" class="px-1.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[9px] font-semibold text-slate-400">
+                Jingles (<span id="count-jingles-tab">0</span>)
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-clear-playlist" title="Golește întregul Playlist (apasă de 2 ori pentru confirmare)" class="px-1.5 py-0.5 rounded bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/40 text-[8px] font-bold text-rose-200">
+                🗑️ Playlist
+              </button>
+              <button id="btn-clear-jingles" title="Golește toate Jingle-urile (apasă de 2 ori pentru confirmare)" class="px-1.5 py-0.5 rounded bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/40 text-[8px] font-bold text-amber-200">
+                🗑️ Jingles
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button id="btn-add-files" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[9px] font-semibold text-cyan-300 shrink-0">
+              +Fișiere
+            </button>
+            <button id="btn-add-folder" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[9px] font-semibold text-purple-300 shrink-0">
+              +Dosar
+            </button>
+            <button id="btn-add-list" title="Importă .m3u, .m3u8, .pls, .xspf, .txt, .csv, .json" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[9px] font-semibold text-amber-300 shrink-0">
+              +Listă
+            </button>
+            <div class="relative flex-1 min-w-0">
+              <input id="playlist-search" type="text" placeholder="🔍 Caută piesă..." class="w-full bg-slate-900 border border-slate-700/90 rounded px-2 py-1 pr-5 text-[9px] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              <button id="playlist-search-clear" title="Șterge căutarea" class="hidden absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-slate-400 hover:text-white px-0.5">✕</button>
+            </div>
+          </div>
+
+          <!-- Active FIFO Queue Strip -->
+          <div id="queue-live-strip" class="hidden flex items-center justify-between gap-1 px-2 py-1 rounded bg-amber-500/15 border border-amber-400/40 text-[9px]">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="font-bold text-amber-300 shrink-0">⏭ Urmează #1:</span>
+              <span id="queue-next-preview" class="text-slate-100 truncate font-medium">-</span>
+            </div>
+            <span class="text-[8px] font-mono-tech text-amber-200 bg-amber-950/80 px-1.5 py-0.5 rounded shrink-0">🔒 Random blocat</span>
+          </div>
+        </div>
+
+        <!-- Scrollable List Container -->
+        <div id="list-container" class="flex-1 overflow-y-auto divide-y divide-slate-800/60 p-1">
+          <!-- Rows rendered dynamically -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * DJ GOP Ovi - Player Multimedia Studio (Format 9:16)
+     * Motor Audio Robust & Persistență Blob în IndexedDB:
+     * - Generează fișiere WAV PCM 16-bit stereo la 44.1kHz reale pentru ✨ Demo
+     * - Încarcă automat Piesa 1 în Player 1 și Piesa 2 în Player 2 la apăsarea ✨ Demo
+     * - Stochează obiectele File/Blob în IndexedDB pentru ca piesele încărcate local să rămână redabile și după reîncărcare
+     * - Păstrează elementele <audio> 100% native pentru compatibilitate setSinkId() pe Windows & Android
+     */
+
+    (() => {
+      'use strict';
+
+      // ==========================================
+      // 1. CONSTANTS, AUDIO ELEMENTS & STATE
+      // ==========================================
+      const STORAGE_KEY = 'dj_gop_ovi_studio_v4';
+      const IDB_NAME = 'DJ_GOP_OVI_AUDIO_DB';
+      const IDB_STORE = 'audio_blobs';
+      const MAX_HISTORY = 100;
+
+      const audioDecks = {
+        1: document.getElementById('audio-deck-1'),
+        2: document.getElementById('audio-deck-2')
+      };
+      const audioJingle = document.getElementById('audio-jingle');
+
+      let sharedSfxCtx = null;
+      let duckCurrentMultiplier = 1.0;
+      const vuLevels = { 1: 0, 2: 0, 3: 0 };
+
+      const state = {
+        activeTargetDeck: 1,
+        activeTab: 'playlist',
+        searchQuery: '',
+        crossfader: 50,
+        xfaderLeft: 1,
+        xfaderRight: 2,
+        autoMixSeconds: 0,
+        autoMixInProgress: false,
+        decks: {
+          1: {
+            trackId: null,
+            baseVolume: 1.0,
+            trackGain: 1.0,
+            random: false,
+            repeatList: false,
+            repeatOne: false,
+            stopAfter: false,
+            sinkId: ''
+          },
+          2: {
+            trackId: null,
+            baseVolume: 1.0,
+            trackGain: 1.0,
+            random: false,
+            repeatList: false,
+            repeatOne: false,
+            stopAfter: false,
+            sinkId: ''
+          }
+        },
+        playlist: [],
+        priorityQueue: [],
+        history: [],
+        jingles: [],
+        jingleIndex: -1,
+        jingleCurrentId: null,
+        jingleBaseVolume: 1.0,
+        jingleAutoEnabled: false,
+        jingleIntervalMin: 5,
+        jingleRemainingSec: 300,
+        jingleRandom: false,
+        autoDuckEnabled: true,
+        jingleSinkId: ''
+      };
+
+      // ==========================================
+      // 1B. WINAMP 10-BAND EQUALIZER ENGINE (ON/OFF, PER-SONG & 5 USER SLOTS)
+      // ==========================================
+      const EQ_FREQS = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000];
+      const EQ_LABELS = ['60', '170', '310', '600', '1K', '3K', '6K', '12K', '14K', '16K'];
+
+      const eqState = {
+        enabled: false,
+        showPanel: false,
+        showSoundboard: true,
+        bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // -12dB to +12dB
+        activeSlot: -1,
+        slots: [
+          { name: 'Mod 1', bands: [4, 3, 1, 0, -1, 1, 3, 4, 4, 3] },
+          { name: 'Mod 2', bands: [6, 5, 2, 0, 0, 0, 1, 2, 2, 2] },
+          { name: 'Mod 3', bands: [-2, -1, 1, 3, 4, 3, 1, 0, -1, -2] },
+          { name: 'Mod 4', bands: [5, 4, 1, -2, -1, 2, 4, 5, 5, 4] },
+          { name: 'Mod 5', bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+        ],
+        songPresets: {} // keyed by normalized song name
+      };
+
+      let eqAudioCtx = null;
+      const deckEqChains = { 1: null, 2: null };
+
+      function normalizeSongKey(name) {
+        return (name || '').trim().toLowerCase();
+      }
+
+      function ensureWinampEqGraph() {
+        // Only attach Web Audio BiquadFilterNode chain when user turns EQ ON
+        // so native <audio> routing remains untouched when EQ is OFF!
+        if (!eqState.enabled) return;
+        try {
+          if (!eqAudioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            eqAudioCtx = new AudioCtx();
+          }
+          if (eqAudioCtx.state === 'suspended') {
+            eqAudioCtx.resume();
+          }
+
+          [1, 2].forEach(d => {
+            if (!deckEqChains[d]) {
+              const source = eqAudioCtx.createMediaElementSource(audioDecks[d]);
+              const filters = EQ_FREQS.map((freq, idx) => {
+                const f = eqAudioCtx.createBiquadFilter();
+                f.type = idx === 0 ? 'lowshelf' : (idx === EQ_FREQS.length - 1 ? 'highshelf' : 'peaking');
+                f.frequency.value = freq;
+                f.Q.value = 1.4;
+                f.gain.value = eqState.enabled ? eqState.bands[idx] : 0;
+                return f;
+              });
+
+              source.connect(filters[0]);
+              for (let i = 0; i < filters.length - 1; i++) {
+                filters[i].connect(filters[i + 1]);
+              }
+              filters[filters.length - 1].connect(eqAudioCtx.destination);
+              deckEqChains[d] = { source, filters };
+            }
+          });
+          applyEqFiltersGain();
+        } catch (err) {
+          console.warn('Winamp EQ graph notice:', err);
+        }
+      }
+
+      function applyEqFiltersGain() {
+        [1, 2].forEach(d => {
+          const chain = deckEqChains[d];
+          if (!chain) return;
+          chain.filters.forEach((f, idx) => {
+            f.gain.value = eqState.enabled ? (eqState.bands[idx] || 0) : 0;
+          });
+        });
+      }
+
+      function renderEqBandsUI() {
+        const grid = document.getElementById('eq-bands-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        EQ_LABELS.forEach((lbl, idx) => {
+          const val = eqState.bands[idx] || 0;
+          const col = document.createElement('div');
+          col.className = 'eq-slider-wrap';
+          col.innerHTML = `
+            <span id="eq-band-db-${idx}" class="text-[7px] font-mono-tech ${val > 0 ? 'text-cyan-300' : val < 0 ? 'text-orange-300' : 'text-slate-400'}">${val > 0 ? '+' + val : val}</span>
+            <input type="range" min="-12" max="12" step="1" value="${val}" data-eq-band="${idx}" class="eq-vertical-range" title="${lbl} Hz" />
+            <span class="text-[7px] font-mono-tech text-slate-400">${lbl}</span>
+          `;
+
+          const slider = col.querySelector('input');
+          slider.addEventListener('input', (e) => {
+            const db = Number(e.target.value);
+            eqState.bands[idx] = db;
+            eqState.activeSlot = -1;
+            const dbEl = document.getElementById(`eq-band-db-${idx}`);
+            if (dbEl) {
+              dbEl.textContent = db > 0 ? `+${db}` : `${db}`;
+              dbEl.className = `text-[7px] font-mono-tech ${db > 0 ? 'text-cyan-300' : db < 0 ? 'text-orange-300' : 'text-slate-400'}`;
+            }
+            updateEqSlotsHighlight();
+            applyEqFiltersGain();
+            saveState();
+          });
+
+          grid.appendChild(col);
+        });
+      }
+
+      function updateEqSlotsHighlight() {
+        document.querySelectorAll('[data-eq-slot-load]').forEach((btn) => {
+          const slotIdx = Number(btn.dataset.eqSlotLoad);
+          const slot = eqState.slots[slotIdx];
+          if (slot) btn.textContent = slot.name || `Mod ${slotIdx + 1}`;
+          if (eqState.activeSlot === slotIdx) {
+            btn.classList.add('bg-cyan-500/30', 'text-cyan-200');
+          } else {
+            btn.classList.remove('bg-cyan-500/30', 'text-cyan-200');
+          }
+        });
+      }
+
+      function syncDrawerVisibilityUI() {
+        const sbSec = document.getElementById('soundboard-section');
+        const sbChev = document.getElementById('soundboard-chevron');
+        if (sbSec && sbChev) {
+          sbSec.classList.toggle('hidden', !eqState.showSoundboard);
+          sbChev.textContent = eqState.showSoundboard ? '▼ Ascunde' : '▶ Arată';
+        }
+
+        const eqSec = document.getElementById('equalizer-section');
+        const eqChev = document.getElementById('eq-chevron');
+        if (eqSec && eqChev) {
+          eqSec.classList.toggle('hidden', !eqState.showPanel);
+          eqChev.textContent = eqState.showPanel ? '▼ Ascunde' : '▶ Arată';
+        }
+
+        const pwrBtn = document.getElementById('eq-power-btn');
+        if (pwrBtn) {
+          pwrBtn.textContent = eqState.enabled ? '⏻ EQ: ON' : '⏻ EQ: OFF';
+          pwrBtn.classList.toggle('mode-btn-active-cyan', eqState.enabled);
+        }
+      }
+
+      function getCurrentlyPlayingTrackForEq() {
+        // Prefer whichever deck is actively playing (or P1/P2 if loaded)
+        if (!audioDecks[1].paused && state.decks[1].trackId) {
+          return state.playlist.find(t => t.id === state.decks[1].trackId) || null;
+        }
+        if (!audioDecks[2].paused && state.decks[2].trackId) {
+          return state.playlist.find(t => t.id === state.decks[2].trackId) || null;
+        }
+        const activeId = state.decks[state.activeTargetDeck].trackId || state.decks[1].trackId || state.decks[2].trackId;
+        return state.playlist.find(t => t.id === activeId) || null;
+      }
+
+      function applySavedEqForTrack(track) {
+        const labelEl = document.getElementById('eq-active-song-label');
+        if (!track) {
+          if (labelEl) labelEl.textContent = 'Manual / Implicit';
+          return;
+        }
+        const key = normalizeSongKey(track.name);
+        const savedBands = eqState.songPresets[key];
+        if (Array.isArray(savedBands) && savedBands.length === 10) {
+          eqState.bands = [...savedBands];
+          eqState.activeSlot = -1;
+          renderEqBandsUI();
+          updateEqSlotsHighlight();
+          applyEqFiltersGain();
+          if (labelEl) labelEl.textContent = `🎵 Salvat: ${track.name}`;
+        } else {
+          if (labelEl) labelEl.textContent = `Manual (${track.name})`;
+        }
+      }
+
+      // Wire Equalizer & Drawer Toggle Controls
+      document.getElementById('toggle-soundboard-btn').addEventListener('click', () => {
+        eqState.showSoundboard = !eqState.showSoundboard;
+        syncDrawerVisibilityUI();
+        saveState();
+      });
+
+      document.getElementById('toggle-eq-btn').addEventListener('click', () => {
+        eqState.showPanel = !eqState.showPanel;
+        syncDrawerVisibilityUI();
+        saveState();
+      });
+
+      document.getElementById('eq-power-btn').addEventListener('click', () => {
+        eqState.enabled = !eqState.enabled;
+        if (eqState.enabled) {
+          ensureWinampEqGraph();
+        } else {
+          applyEqFiltersGain();
+        }
+        syncDrawerVisibilityUI();
+        saveState();
+        showToast(eqState.enabled ? '🎚️ Equalizer DJ GOP Ovidiu PORNIT (ON)' : '🎚️ Equalizer DJ GOP Ovidiu OPRIT (OFF)');
+      });
+
+      document.getElementById('eq-flat-btn').addEventListener('click', () => {
+        eqState.bands = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        eqState.activeSlot = -1;
+        renderEqBandsUI();
+        updateEqSlotsHighlight();
+        applyEqFiltersGain();
+        saveState();
+        showToast('Equalizer resetat la 0 dB (Flat)');
+      });
+
+      document.getElementById('eq-save-track-btn').addEventListener('click', () => {
+        const track = getCurrentlyPlayingTrackForEq();
+        if (!track) {
+          showToast('Nicio piesă activă pentru a salva EQ-ul!');
+          return;
+        }
+        const key = normalizeSongKey(track.name);
+        eqState.songPresets[key] = [...eqState.bands];
+        const labelEl = document.getElementById('eq-active-song-label');
+        if (labelEl) labelEl.textContent = `🎵 Salvat: ${track.name}`;
+        saveState();
+        showToast(`💾 EQ salvat automat pentru: „${track.name}”`);
+      });
+
+      document.getElementById('eq-clear-track-btn').addEventListener('click', () => {
+        const track = getCurrentlyPlayingTrackForEq();
+        if (!track) return;
+        const key = normalizeSongKey(track.name);
+        if (eqState.songPresets[key]) {
+          delete eqState.songPresets[key];
+          const labelEl = document.getElementById('eq-active-song-label');
+          if (labelEl) labelEl.textContent = `Manual (${track.name})`;
+          saveState();
+          showToast(`Profilul EQ pentru „${track.name}” a fost șters.`);
+        }
+      });
+
+      document.querySelectorAll('[data-eq-slot-load]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slotIdx = Number(btn.dataset.eqSlotLoad);
+          const slot = eqState.slots[slotIdx];
+          if (!slot) return;
+          eqState.bands = [...slot.bands];
+          eqState.activeSlot = slotIdx;
+          renderEqBandsUI();
+          updateEqSlotsHighlight();
+          applyEqFiltersGain();
+          saveState();
+          showToast(`🎚️ Aplicat ${slot.name}`);
+        });
+      });
+
+      document.querySelectorAll('[data-eq-slot-save]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slotIdx = Number(btn.dataset.eqSlotSave);
+          if (!eqState.slots[slotIdx]) return;
+          eqState.slots[slotIdx].bands = [...eqState.bands];
+          eqState.activeSlot = slotIdx;
+          updateEqSlotsHighlight();
+          saveState();
+          showToast(`💾 Reglaj salvat în ${eqState.slots[slotIdx].name}!`);
+        });
+      });
+
+      // ==========================================
+      // 2. HELPERS, TOAST & AUDIO UNLOCK
+      // ==========================================
+      function generateId() {
+        return 'trk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '00:00';
+        const total = Math.floor(sec);
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        const msgEl = document.getElementById('toast-msg');
+        if (!box || !msgEl) return;
+        msgEl.textContent = msg;
+        box.classList.remove('opacity-0', '-translate-y-2');
+        box.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.add('opacity-0', '-translate-y-2');
+          box.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      function setStatusBanner(msg) {
+        const el = document.getElementById('audio-routing-status');
+        if (el) el.textContent = msg;
+      }
+
+      function unlockAudioEngine() {
+        try {
+          if (!sharedSfxCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) sharedSfxCtx = new AudioCtx();
+          }
+          if (sharedSfxCtx && sharedSfxCtx.state === 'suspended') {
+            sharedSfxCtx.resume();
+          }
+        } catch (e) {
+          console.warn('AudioContext unlock notice:', e);
+        }
+      }
+
+      // ==========================================
+      // 3. INDEXEDDB BLOB STORAGE & STATE PERSISTENCE
+      // ==========================================
+      function openAudioDB() {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      async function saveBlobToIDB(id, blob, meta = {}) {
+        try {
+          const db = await openAudioDB();
+          if (!db || !blob) return;
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ id, blob, ...meta });
+        } catch (e) {
+          console.warn('IDB save skipped:', e);
+        }
+      }
+
+      async function getBlobFromIDB(id) {
+        try {
+          const db = await openAudioDB();
+          if (!db) return null;
+          return new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(id);
+            req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function clearIDBStore() {
+        try {
+          const db = await openAudioDB();
+          if (!db) return;
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).clear();
+        } catch (e) {
+          console.warn('IDB clear skipped:', e);
+        }
+      }
+
+      function saveState() {
+        try {
+          const serializable = {
+            activeTargetDeck: state.activeTargetDeck,
+            crossfader: state.crossfader,
+            xfaderLeft: state.xfaderLeft,
+            xfaderRight: state.xfaderRight,
+            autoMixSeconds: state.autoMixSeconds,
+            decks: state.decks,
+            playlistMeta: state.playlist.map(t => ({
+              id: t.id,
+              name: t.name,
+              duration: t.duration || 0,
+              gain: t.gain || 1.0
+            })),
+            priorityQueue: state.priorityQueue,
+            history: state.history.slice(0, MAX_HISTORY),
+            jinglesMeta: state.jingles.map(j => ({
+              id: j.id,
+              name: j.name,
+              duration: j.duration || 0
+            })),
+            jingleBaseVolume: state.jingleBaseVolume,
+            jingleAutoEnabled: state.jingleAutoEnabled,
+            jingleIntervalMin: state.jingleIntervalMin,
+            jingleRandom: state.jingleRandom,
+            autoDuckEnabled: state.autoDuckEnabled,
+            eqState: {
+              enabled: eqState.enabled,
+              showPanel: eqState.showPanel,
+              showSoundboard: eqState.showSoundboard,
+              bands: eqState.bands,
+              activeSlot: eqState.activeSlot,
+              slots: eqState.slots,
+              songPresets: eqState.songPresets
+            },
+            sfxPadsMeta: sfxPads.map(p => ({
+              key: p.key,
+              label: p.label,
+              icon: p.icon,
+              volume: p.volume,
+              hasCustomBlob: p.hasCustomBlob,
+              customFileName: p.customFileName
+            }))
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+        } catch (e) {
+          console.warn('State save warning:', e);
+        }
+      }
+
+      async function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+
+          if (saved.eqState) {
+            if (typeof saved.eqState.enabled === 'boolean') eqState.enabled = saved.eqState.enabled;
+            if (typeof saved.eqState.showPanel === 'boolean') eqState.showPanel = saved.eqState.showPanel;
+            if (typeof saved.eqState.showSoundboard === 'boolean') eqState.showSoundboard = saved.eqState.showSoundboard;
+            if (Array.isArray(saved.eqState.bands) && saved.eqState.bands.length === 10) eqState.bands = saved.eqState.bands;
+            if (typeof saved.eqState.activeSlot === 'number') eqState.activeSlot = saved.eqState.activeSlot;
+            if (Array.isArray(saved.eqState.slots) && saved.eqState.slots.length === 5) eqState.slots = saved.eqState.slots;
+            if (saved.eqState.songPresets && typeof saved.eqState.songPresets === 'object') {
+              eqState.songPresets = saved.eqState.songPresets;
+            }
+          }
+
+          if (saved.activeTargetDeck) state.activeTargetDeck = saved.activeTargetDeck;
+          if (typeof saved.crossfader === 'number') state.crossfader = saved.crossfader;
+          if (saved.xfaderLeft) state.xfaderLeft = saved.xfaderLeft;
+          if (saved.xfaderRight) state.xfaderRight = saved.xfaderRight;
+          if (typeof saved.autoMixSeconds === 'number') state.autoMixSeconds = saved.autoMixSeconds;
+
+          if (saved.decks) {
+            [1, 2].forEach(d => {
+              if (saved.decks[d]) {
+                state.decks[d] = { ...state.decks[d], ...saved.decks[d], stopAfter: false };
+              }
+            });
+          }
+
+          if (Array.isArray(saved.playlistMeta)) {
+            for (const item of saved.playlistMeta) {
+              const blob = await getBlobFromIDB(item.id);
+              state.playlist.push({
+                id: item.id,
+                name: item.name,
+                duration: item.duration || 0,
+                gain: item.gain || 1.0,
+                blob: blob || null,
+                url: blob ? URL.createObjectURL(blob) : null
+              });
+            }
+          }
+
+          if (Array.isArray(saved.priorityQueue)) {
+            state.priorityQueue = saved.priorityQueue.filter(id => state.playlist.some(t => t.id === id));
+          }
+
+          if (Array.isArray(saved.history)) {
+            state.history = saved.history.slice(0, MAX_HISTORY);
+          }
+
+          if (Array.isArray(saved.jinglesMeta)) {
+            for (const jItem of saved.jinglesMeta) {
+              const blob = await getBlobFromIDB(jItem.id);
+              state.jingles.push({
+                id: jItem.id,
+                name: jItem.name,
+                duration: jItem.duration || 0,
+                blob: blob || null,
+                url: blob ? URL.createObjectURL(blob) : null
+              });
+            }
+          }
+
+          if (typeof saved.jingleBaseVolume === 'number') state.jingleBaseVolume = saved.jingleBaseVolume;
+          if (typeof saved.jingleIntervalMin === 'number') {
+            state.jingleIntervalMin = saved.jingleIntervalMin;
+            state.jingleRemainingSec = saved.jingleIntervalMin * 60;
+          }
+          if (typeof saved.jingleRandom === 'boolean') state.jingleRandom = saved.jingleRandom;
+          if (typeof saved.autoDuckEnabled === 'boolean') state.autoDuckEnabled = saved.autoDuckEnabled;
+
+          if (Array.isArray(saved.sfxPadsMeta)) {
+            for (let i = 0; i < sfxPads.length; i++) {
+              const meta = saved.sfxPadsMeta[i];
+              if (meta) {
+                sfxPads[i].label = meta.label || sfxPads[i].label;
+                sfxPads[i].icon = meta.icon || sfxPads[i].icon;
+                sfxPads[i].volume = typeof meta.volume === 'number' ? meta.volume : 1.0;
+                sfxPads[i].customFileName = meta.customFileName || '';
+                if (meta.hasCustomBlob) {
+                  const padBlob = await getBlobFromIDB(`sfx_pad_${i}`);
+                  if (padBlob) {
+                    sfxPads[i].hasCustomBlob = true;
+                    sfxPads[i].customUrl = URL.createObjectURL(padBlob);
+                  }
+                }
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Load saved state notice:', e);
+        }
+      }
+
+      // ==========================================
+      // 4. MIXER CROSSFADER, AUTO-DUCKING, OUTPUT ROUTING & JINGLE SCHEDULER
+      // ==========================================
+      function updateAllVolumes() {
+        const pos = state.crossfader / 100; // 0.0 (left) to 1.0 (right)
+        // Attenuation starts past center for left (pos > 0.5) and before center for right (pos < 0.5)
+        const leftMult = pos <= 0.5 ? 1.0 : Math.max(0, 1 - (pos - 0.5) * 2);
+        const rightMult = pos >= 0.5 ? 1.0 : Math.max(0, pos * 2);
+
+        const leftPctEl = document.getElementById('xfader-left-pct');
+        const rightPctEl = document.getElementById('xfader-right-pct');
+        if (leftPctEl) leftPctEl.textContent = `${Math.round(leftMult * 100)}%`;
+        if (rightPctEl) rightPctEl.textContent = `${Math.round(rightMult * 100)}%`;
+
+        [1, 2].forEach(d => {
+          let xfMult = 1.0;
+          if (state.xfaderLeft === d && state.xfaderRight === d) {
+            xfMult = Math.max(leftMult, rightMult);
+          } else if (state.xfaderLeft === d) {
+            xfMult = leftMult;
+          } else if (state.xfaderRight === d) {
+            xfMult = rightMult;
+          }
+
+          const effective = state.decks[d].baseVolume * state.decks[d].trackGain * xfMult * duckCurrentMultiplier;
+          audioDecks[d].volume = Math.max(0, Math.min(1, effective));
+        });
+
+        audioJingle.volume = Math.max(0, Math.min(1, state.jingleBaseVolume));
+      }
+
+      function updateAutoDucking() {
+        const isJinglePlaying = !audioJingle.paused && !audioJingle.ended;
+        const targetDuck = (isJinglePlaying && state.autoDuckEnabled) ? 0.25 : 1.0;
+        if (Math.abs(duckCurrentMultiplier - targetDuck) > 0.005) {
+          duckCurrentMultiplier += (targetDuck - duckCurrentMultiplier) * 0.14;
+          updateAllVolumes();
+        } else if (duckCurrentMultiplier !== targetDuck) {
+          duckCurrentMultiplier = targetDuck;
+          updateAllVolumes();
+        }
+      }
+
+      async function applySinkId(audioEl, sinkId, label) {
+        if (typeof audioEl.setSinkId !== 'function') return;
+        try {
+          await audioEl.setSinkId(sinkId || '');
+          showToast(`Ieșire audio ${label} actualizată.`);
+        } catch (err) {
+          showToast(`Nu s-a putut schimba ieșirea ${label}: ${err.message}`);
+        }
+      }
+
+      async function populateAudioOutputs() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices || typeof audioDecks[1].setSinkId !== 'function') {
+          return;
+        }
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const outputs = devices.filter(d => d.kind === 'audiooutput');
+          if (outputs.length <= 1) return;
+
+          const selects = [
+            { el: document.getElementById('deck-sink-1'), val: state.decks[1].sinkId },
+            { el: document.getElementById('deck-sink-2'), val: state.decks[2].sinkId },
+            { el: document.getElementById('jingle-sink'), val: state.jingleSinkId }
+          ];
+
+          selects.forEach(({ el, val }) => {
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.innerHTML = '<option value="">🔊 Ieșire Sistem Implicită</option>';
+            outputs.forEach((out, idx) => {
+              const opt = document.createElement('option');
+              opt.value = out.deviceId;
+              opt.textContent = out.label || `Placă Sunet #${idx + 1}`;
+              if (out.deviceId === val) opt.selected = true;
+              el.appendChild(opt);
+            });
+          });
+        } catch (e) {
+          console.warn('Enumerate audio outputs skipped:', e);
+        }
+      }
+
+      async function playNextJingle() {
+        if (state.jingles.length === 0) {
+          showToast('Nu există jingle-uri încărcate! Apasă ✨ Demo sau +Fiș.');
+          return;
+        }
+
+        let nextIdx = 0;
+        if (state.jingleRandom && state.jingles.length > 1) {
+          nextIdx = Math.floor(Math.random() * state.jingles.length);
+          if (nextIdx === state.jingleIndex) nextIdx = (nextIdx + 1) % state.jingles.length;
+        } else {
+          nextIdx = (state.jingleIndex + 1) % state.jingles.length;
+        }
+
+        state.jingleIndex = nextIdx;
+        const jingle = state.jingles[nextIdx];
+        if (!jingle) return;
+
+        if (!jingle.url && jingle.blob) {
+          jingle.url = URL.createObjectURL(jingle.blob);
+        } else if (!jingle.url) {
+          const restored = await getBlobFromIDB(jingle.id);
+          if (restored) {
+            jingle.blob = restored;
+            jingle.url = URL.createObjectURL(restored);
+          }
+        }
+
+        if (!jingle.url) {
+          showToast(`Jingle-ul "${jingle.name}" nu are fișier audio asociat.`);
+          return;
+        }
+
+        state.jingleCurrentId = jingle.id;
+        audioJingle.pause();
+        audioJingle.src = jingle.url;
+        audioJingle.currentTime = 0;
+        audioJingle.load();
+
+        document.getElementById('jingle-now-playing').textContent = `⚡ Redare: ${jingle.name}`;
+        const ok = await safePlayAudioElement(audioJingle, 'P3 Jingles');
+        if (ok) {
+          recordHistory(jingle.name, 'P3');
+          if (state.activeTab === 'jingles') renderList();
+        }
+      }
+
+      function startJingleScheduler() {
+        setInterval(() => {
+          if (!state.jingleAutoEnabled || state.jingles.length === 0) return;
+          if (!audioJingle.paused && !audioJingle.ended) return;
+
+          state.jingleRemainingSec = Math.max(0, state.jingleRemainingSec - 1);
+          document.getElementById('jingle-countdown').textContent = formatTime(state.jingleRemainingSec);
+
+          if (state.jingleRemainingSec <= 0) {
+            state.jingleRemainingSec = state.jingleIntervalMin * 60;
+            document.getElementById('jingle-countdown').textContent = formatTime(state.jingleRemainingSec);
+            playNextJingle();
+          }
+        }, 1000);
+      }
+
+      // Wire Player 3 (Jingles) controls
+      audioJingle.addEventListener('ended', () => {
+        state.jingleCurrentId = null;
+        document.getElementById('jingle-now-playing').textContent = 'Pregătit pentru următorul jingle';
+        if (state.activeTab === 'jingles') renderList();
+      });
+
+      document.getElementById('jingle-now-btn').addEventListener('click', () => playNextJingle());
+
+      document.getElementById('jingle-stop-btn').addEventListener('click', () => {
+        audioJingle.pause();
+        audioJingle.currentTime = 0;
+        state.jingleCurrentId = null;
+        document.getElementById('jingle-now-playing').textContent = 'Oprit — pregătit';
+        if (state.activeTab === 'jingles') renderList();
+      });
+
+      document.getElementById('jingle-auto-toggle').addEventListener('click', (e) => {
+        state.jingleAutoEnabled = !state.jingleAutoEnabled;
+        e.currentTarget.textContent = state.jingleAutoEnabled ? '⏱ Auto: ON' : '⏱ Auto: OFF';
+        e.currentTarget.classList.toggle('mode-btn-active-orange', state.jingleAutoEnabled);
+        if (state.jingleAutoEnabled) {
+          state.jingleRemainingSec = state.jingleIntervalMin * 60;
+          document.getElementById('jingle-countdown').textContent = formatTime(state.jingleRemainingSec);
+        }
+        saveState();
+      });
+
+      document.getElementById('jingle-interval-min').addEventListener('change', (e) => {
+        let val = parseInt(e.target.value, 10);
+        if (!Number.isFinite(val) || val < 1) val = 1;
+        if (val > 30) val = 30;
+        e.target.value = val;
+        state.jingleIntervalMin = val;
+        state.jingleRemainingSec = val * 60;
+        document.getElementById('jingle-countdown').textContent = formatTime(state.jingleRemainingSec);
+        saveState();
+      });
+
+      document.getElementById('jingle-order-mode').addEventListener('click', (e) => {
+        state.jingleRandom = !state.jingleRandom;
+        e.currentTarget.textContent = state.jingleRandom ? '🔀Rnd' : '🔁Ord';
+        saveState();
+      });
+
+      document.getElementById('jingle-duck-toggle').addEventListener('click', (e) => {
+        state.autoDuckEnabled = !state.autoDuckEnabled;
+        e.currentTarget.classList.toggle('mode-btn-active-cyan', state.autoDuckEnabled);
+        saveState();
+      });
+
+      document.getElementById('jingle-vol').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.jingleBaseVolume = val / 100;
+        document.getElementById('jingle-vol-val').textContent = `${val}%`;
+        updateAllVolumes();
+        saveState();
+      });
+
+      document.getElementById('jingle-sink').addEventListener('change', (e) => {
+        state.jingleSinkId = e.target.value;
+        applySinkId(audioJingle, e.target.value, 'P3 Jingles');
+        saveState();
+      });
+
+      // ==========================================
+      // 5. STUDIO VU-METERS & ON-AIR MONITOR (LIGHTWEIGHT LOOP)
+      // ==========================================
+      function ensureAudioAnalyserConnected() {
+        // Rutele <audio> sunt păstrate 100% native pentru ca setSinkId() și redarea să funcționeze impecabil.
+        return true;
+      }
+
+      function startLightOrganAnimation() {
+        ensureAudioAnalyserConnected();
+
+        function renderFrame() {
+          updateAutoDucking();
+
+          const d1Playing = !audioDecks[1].paused && !audioDecks[1].ended;
+          const d2Playing = !audioDecks[2].paused && !audioDecks[2].ended;
+          const jPlaying = !audioJingle.paused && !audioJingle.ended;
+          const anyPlaying = d1Playing || d2Playing || jPlaying;
+
+          // Update ON AIR indicator in header
+          const onAirDot = document.getElementById('on-air-dot');
+          if (onAirDot) {
+            onAirDot.className = anyPlaying
+              ? 'w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping'
+              : 'w-1.5 h-1.5 rounded-full bg-slate-600';
+          }
+
+          const e1 = d1Playing ? audioDecks[1].volume : 0;
+          const e2 = d2Playing ? audioDecks[2].volume : 0;
+          const ej = jPlaying ? audioJingle.volume : 0;
+
+          const t1 = audioDecks[1].currentTime || 0;
+          const t2 = audioDecks[2].currentTime || 0;
+          const tj = audioJingle.currentTime || 0;
+
+          // Update individual VU bars (1, 2, 3)
+          const vu1 = d1Playing ? Math.min(100, (0.45 + 0.55 * Math.abs(Math.sin(t1 * 7.3) * Math.cos(t1 * 3.1))) * e1 * 100) : 0;
+          const vu2 = d2Playing ? Math.min(100, (0.45 + 0.55 * Math.abs(Math.sin(t2 * 6.9 + 1.1) * Math.cos(t2 * 3.7))) * e2 * 100) : 0;
+          const vu3 = jPlaying ? Math.min(100, (0.55 + 0.45 * Math.abs(Math.sin(tj * 9.5))) * ej * 100) : 0;
+
+          vuLevels[1] += (vu1 - vuLevels[1]) * 0.35;
+          vuLevels[2] += (vu2 - vuLevels[2]) * 0.35;
+          vuLevels[3] += (vu3 - vuLevels[3]) * 0.35;
+
+          document.getElementById('vu-bar-1').style.width = `${vuLevels[1].toFixed(0)}%`;
+          document.getElementById('vu-bar-2').style.width = `${vuLevels[2].toFixed(0)}%`;
+          document.getElementById('vu-bar-3').style.width = `${vuLevels[3].toFixed(0)}%`;
+
+          requestAnimationFrame(renderFrame);
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      // ==========================================
+      // 6. STRICT FIFO PRIORITY QUEUE & PLAYBACK ENGINE
+      // ==========================================
+      function enqueueTrackPriority(trackId) {
+        const track = state.playlist.find(t => t.id === trackId);
+        if (!track) return;
+
+        // Strict FIFO: push to the end of priorityQueue so the 1st searched song stays at index 0,
+        // the 2nd goes under it at index 1, 3rd at index 2, etc.
+        state.priorityQueue.push(trackId);
+        updatePriorityQueueUI();
+        updateTabCounts();
+        renderList();
+        saveState();
+
+        const pos = state.priorityQueue.length;
+        showToast(`⏭ #${pos} în Coadă: „${track.name}”`);
+      }
+
+      function removePriorityQueueAt(index) {
+        if (index >= 0 && index < state.priorityQueue.length) {
+          state.priorityQueue.splice(index, 1);
+          updatePriorityQueueUI();
+          updateTabCounts();
+          renderList();
+          saveState();
+        }
+      }
+
+      function movePriorityQueueItem(index, delta) {
+        const targetIdx = index + delta;
+        if (targetIdx < 0 || targetIdx >= state.priorityQueue.length) return;
+        const [moved] = state.priorityQueue.splice(index, 1);
+        state.priorityQueue.splice(targetIdx, 0, moved);
+        updatePriorityQueueUI();
+        renderList();
+        saveState();
+      }
+
+      function popNextPriorityTrack() {
+        while (state.priorityQueue.length > 0) {
+          const nextId = state.priorityQueue.shift();
+          const track = state.playlist.find(t => t.id === nextId);
+          if (track) {
+            updatePriorityQueueUI();
+            updateTabCounts();
+            saveState();
+            return track;
+          }
+        }
+        updatePriorityQueueUI();
+        updateTabCounts();
+        return null;
+      }
+
+      function updatePriorityQueueUI() {
+        const strip = document.getElementById('queue-live-strip');
+        const preview = document.getElementById('queue-next-preview');
+        if (!strip || !preview) return;
+
+        if (state.priorityQueue.length > 0) {
+          const firstTrack = state.playlist.find(t => t.id === state.priorityQueue[0]);
+          strip.classList.remove('hidden');
+          preview.textContent = firstTrack
+            ? `${firstTrack.name} (+${state.priorityQueue.length - 1} în așteptare)`
+            : `${state.priorityQueue.length} piese în coadă`;
+        } else {
+          strip.classList.add('hidden');
+        }
+      }
+
+      function recordHistory(name, deckLabel) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        state.history.unshift({
+          id: generateId(),
+          name,
+          deckLabel,
+          playedAt: timeStr
+        });
+        if (state.history.length > MAX_HISTORY) {
+          state.history.length = MAX_HISTORY;
+        }
+        saveState();
+        if (state.activeTab === 'history') renderList();
+        updateTabCounts();
+      }
+
+      async function safePlayAudioElement(audioEl, deckLabel) {
+        unlockAudioEngine();
+        audioEl.muted = false;
+        updateAllVolumes();
+
+        try {
+          if (audioEl.readyState === 0) {
+            audioEl.load();
+          }
+          await audioEl.play();
+          setStatusBanner(`Redare activă pe ${deckLabel} 🔊`);
+          return true;
+        } catch (err) {
+          console.error(`Playback error on ${deckLabel}:`, err);
+          setStatusBanner(`Eroare ${deckLabel}: ${err.message}`);
+          showToast(`Eroare redare ${deckLabel}: ${err.message}`);
+          return false;
+        }
+      }
+
+      async function loadTrackIntoDeck(deckNum, trackId, autoPlay = false) {
+        const track = state.playlist.find(t => t.id === trackId);
+        if (!track) return;
+
+        // Regenerate ObjectURL from Blob if missing
+        if (!track.url && track.blob) {
+          track.url = URL.createObjectURL(track.blob);
+        } else if (!track.url) {
+          const restoredBlob = await getBlobFromIDB(track.id);
+          if (restoredBlob) {
+            track.blob = restoredBlob;
+            track.url = URL.createObjectURL(restoredBlob);
+          }
+        }
+
+        const audio = audioDecks[deckNum];
+        const deck = state.decks[deckNum];
+
+        deck.trackId = track.id;
+        deck.trackGain = 1.0;
+
+        const titleEl = document.getElementById(`deck-title-${deckNum}`);
+        titleEl.textContent = track.name;
+        titleEl.title = track.name;
+
+        if (!track.url) {
+          showToast(`"${track.name}" este doar referință text. Încarcă fișierul audio.`);
+          renderList();
+          return;
+        }
+
+        audio.pause();
+        audio.src = track.url;
+        audio.currentTime = 0;
+        audio.muted = false;
+        audio.load();
+        updateAllVolumes();
+        applySavedEqForTrack(track);
+
+        if (autoPlay) {
+          if (eqState.enabled) ensureWinampEqGraph();
+          const ok = await safePlayAudioElement(audio, `Player ${deckNum}`);
+          updateDeckPlayButton(deckNum, ok);
+          if (ok) {
+            recordHistory(track.name, `P${deckNum}`);
+          }
+        } else {
+          updateDeckPlayButton(deckNum, false);
+        }
+        renderList();
+      }
+
+      function updateDeckPlayButton(deckNum, isPlaying) {
+        const btn = document.getElementById(`deck-play-${deckNum}`);
+        btn.textContent = isPlaying ? '⏸' : '▶';
+      }
+
+      function getNextTrackForDeck(deckNum, step = 1) {
+        if (state.playlist.length === 0) return null;
+
+        // STRICT RULE: Never pick a random or regular track while Priority Queue (FIFO) has items!
+        if (step >= 1 && state.priorityQueue.length > 0) {
+          const priorityTrack = popNextPriorityTrack();
+          if (priorityTrack) {
+            showToast(`▶ Urmează din Coadă: ${priorityTrack.name}`);
+            return priorityTrack;
+          }
+        }
+
+        const deck = state.decks[deckNum];
+        const otherDeckNum = deckNum === 1 ? 2 : 1;
+        const otherTrackId = state.decks[otherDeckNum].trackId;
+        const currentTrackId = deck.trackId;
+        const currentIdx = state.playlist.findIndex(t => t.id === currentTrackId);
+
+        // Build candidate pool excluding the track currently on the other deck (and current track if repeatOne is OFF)
+        // so P1 and P2 share the playlist without repeating the same song unless 🔂1 is active
+        let pool = state.playlist.filter(t => t.id !== otherTrackId);
+        if (!deck.repeatOne && pool.length > 1) {
+          const withoutCurrent = pool.filter(t => t.id !== currentTrackId);
+          if (withoutCurrent.length > 0) pool = withoutCurrent;
+        }
+        if (pool.length === 0) pool = state.playlist;
+
+        if (deck.random) {
+          const rndIdx = Math.floor(Math.random() * pool.length);
+          return pool[rndIdx];
+        }
+
+        // Sequential order through shared playlist, skipping what is already loaded/playing on the other deck
+        if (currentIdx === -1) return pool[0];
+
+        const len = state.playlist.length;
+        for (let offset = 1; offset <= len; offset++) {
+          const rawIdx = currentIdx + step * offset;
+          if (!deck.repeatList && (rawIdx >= len || rawIdx < 0)) {
+            return null;
+          }
+          const wrappedIdx = ((rawIdx % len) + len) % len;
+          const candidate = state.playlist[wrappedIdx];
+          if (!candidate) continue;
+          if (len > 1 && candidate.id === otherTrackId) continue;
+          if (!deck.repeatOne && len > 2 && candidate.id === currentTrackId) continue;
+          return candidate;
+        }
+
+        return pool[0];
+      }
+
+      function triggerAutoMixFromDeck(sourceDeckNum) {
+        if (state.autoMixInProgress || state.autoMixSeconds <= 0) return;
+        const targetDeckNum = sourceDeckNum === 1 ? 2 : 1;
+        const targetAudio = audioDecks[targetDeckNum];
+        const sourceTrackId = state.decks[sourceDeckNum].trackId;
+        const targetCurrentId = state.decks[targetDeckNum].trackId;
+
+        if (targetAudio.paused) {
+          // Always pick a fresh track from Priority Queue or shared playlist for the incoming deck
+          // (never replay the same song unless 🔂1 is active on targetDeckNum)
+          let targetTrack = null;
+          if (state.priorityQueue.length > 0) {
+            targetTrack = popNextPriorityTrack();
+          } else if (state.decks[targetDeckNum].repeatOne && targetCurrentId) {
+            targetTrack = state.playlist.find(t => t.id === targetCurrentId) || null;
+          } else {
+            // Advance from whichever track was most recently active across both decks
+            const anchorDeck = targetCurrentId ? targetDeckNum : sourceDeckNum;
+            targetTrack = getNextTrackForDeck(anchorDeck, 1);
+            if (targetTrack && targetTrack.id === sourceTrackId && state.playlist.length > 1) {
+              targetTrack = getNextTrackForDeck(sourceDeckNum, 1);
+            }
+          }
+          if (!targetTrack) return;
+          loadTrackIntoDeck(targetDeckNum, targetTrack.id, true);
+        }
+
+        state.autoMixInProgress = true;
+        const durationMs = state.autoMixSeconds * 1000;
+        const startVal = state.crossfader;
+        const endVal = state.xfaderLeft === targetDeckNum ? 0 : 100;
+        const startTime = performance.now();
+
+        document.getElementById('automix-status').textContent = `Auto-Mix → P${targetDeckNum}...`;
+
+        function stepFade(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / durationMs);
+          state.crossfader = Math.round(startVal + (endVal - startVal) * progress);
+          document.getElementById('crossfader-range').value = state.crossfader;
+          updateAllVolumes();
+
+          if (progress < 1) {
+            requestAnimationFrame(stepFade);
+          } else {
+            state.autoMixInProgress = false;
+            // Oprim playerul vechi după ce crossfade-ul s-a încheiat complet
+            const sourceAudio = audioDecks[sourceDeckNum];
+            if (!sourceAudio.paused) {
+              sourceAudio.pause();
+              sourceAudio.currentTime = 0;
+              updateDeckPlayButton(sourceDeckNum, false);
+              document.getElementById(`deck-time-box-${sourceDeckNum}`).classList.remove('ending-warning');
+              renderList();
+            }
+            document.getElementById('automix-status').textContent = `Auto-Mix (${state.autoMixSeconds}s) gata`;
+            saveState();
+          }
+        }
+        requestAnimationFrame(stepFade);
+      }
+
+      // Attach Deck Events (1 & 2)
+      [1, 2].forEach(d => {
+        const audio = audioDecks[d];
+        const seek = document.getElementById(`deck-seek-${d}`);
+        const timeBox = document.getElementById(`deck-time-box-${d}`);
+        const curEl = document.getElementById(`deck-cur-${d}`);
+        const remEl = document.getElementById(`deck-rem-${d}`);
+
+        audio.addEventListener('loadedmetadata', () => {
+          const track = state.playlist.find(t => t.id === state.decks[d].trackId);
+          if (track && Number.isFinite(audio.duration)) {
+            track.duration = audio.duration;
+            remEl.textContent = `-${formatTime(audio.duration)}`;
+            renderList();
+          }
+        });
+
+        audio.addEventListener('error', () => {
+          const errCode = audio.error ? audio.error.code : 'necunoscut';
+          setStatusBanner(`Eroare decodare P${d} (cod ${errCode})`);
+          updateDeckPlayButton(d, false);
+        });
+
+        audio.addEventListener('timeupdate', () => {
+          const cur = audio.currentTime || 0;
+          const dur = audio.duration || 0;
+          curEl.textContent = formatTime(cur);
+
+          if (Number.isFinite(dur) && dur > 0) {
+            const rem = Math.max(0, dur - cur);
+            remEl.textContent = `-${formatTime(rem)}`;
+            if (!seek._dragging) {
+              seek.value = Math.round((cur / dur) * 1000);
+            }
+
+            // Last 15 seconds visual warning
+            const isEndingSoon = !audio.paused && rem <= 15 && rem > 0;
+            timeBox.classList.toggle('ending-warning', isEndingSoon);
+
+            const activeRow = document.querySelector(`[data-playlist-id="${state.decks[d].trackId}"]`);
+            if (activeRow) {
+              activeRow.classList.toggle('ending-warning', isEndingSoon);
+            }
+
+            if (!audio.paused && state.autoMixSeconds > 0 && rem <= state.autoMixSeconds && rem > 0.5) {
+              triggerAutoMixFromDeck(d);
+            }
+          }
+        });
+
+        audio.addEventListener('ended', () => {
+          updateDeckPlayButton(d, false);
+          timeBox.classList.remove('ending-warning');
+          const deck = state.decks[d];
+
+          // 1. Repetă 1 melodie (🔂1) — doar dacă butonul este activ!
+          if (deck.repeatOne) {
+            audio.currentTime = 0;
+            safePlayAudioElement(audio, `Player ${d}`).then(ok => updateDeckPlayButton(d, ok));
+            return;
+          }
+
+          // 2. Oprește după piesă (⏹1)
+          if (deck.stopAfter) {
+            deck.stopAfter = false;
+            document.getElementById(`deck-stopafter-${d}`).classList.remove('mode-btn-active-orange');
+            audio.currentTime = 0;
+            curEl.textContent = '00:00';
+            seek.value = 0;
+            showToast(`Player ${d}: Oprit după piesă.`);
+            renderList();
+            return;
+          }
+
+          // 3. Dacă Auto-Mix este pornit și celălalt player a preluat deja redarea, oprim acest deck curat
+          const otherDeckNum = d === 1 ? 2 : 1;
+          if (state.autoMixSeconds > 0 && !audioDecks[otherDeckNum].paused) {
+            audio.currentTime = 0;
+            curEl.textContent = '00:00';
+            seek.value = 0;
+            renderList();
+            return;
+          }
+
+          // 4. Altfel, ia automat următoarea piesă nouă din playlistul comun (Coadă FIFO -> Random -> Ordine / Repetă listă)
+          const nextTrack = getNextTrackForDeck(d, 1);
+          if (nextTrack) {
+            loadTrackIntoDeck(d, nextTrack.id, true);
+          } else {
+            audio.currentTime = 0;
+            curEl.textContent = '00:00';
+            seek.value = 0;
+            renderList();
+          }
+        });
+
+        seek.addEventListener('pointerdown', () => { seek._dragging = true; });
+        seek.addEventListener('pointerup', () => { seek._dragging = false; });
+        seek.addEventListener('input', () => {
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            audio.currentTime = (seek.value / 1000) * audio.duration;
+          }
+        });
+
+        // Play / Pause Button
+        document.getElementById(`deck-play-${d}`).addEventListener('click', async () => {
+          if (!audio.src && state.playlist.length > 0) {
+            const targetIdx = d === 2 && state.playlist.length > 1 ? 1 : 0;
+            await loadTrackIntoDeck(d, state.playlist[targetIdx].id, true);
+            return;
+          }
+          if (!audio.src) {
+            showToast('Apasă ✨ Demo sau încarcă fișiere audio!');
+            return;
+          }
+          if (audio.paused) {
+            if (eqState.enabled) ensureWinampEqGraph();
+            const ok = await safePlayAudioElement(audio, `Player ${d}`);
+            updateDeckPlayButton(d, ok);
+            if (ok) {
+              const trk = state.playlist.find(t => t.id === state.decks[d].trackId);
+              if (trk) {
+                applySavedEqForTrack(trk);
+                recordHistory(trk.name, `P${d}`);
+              }
+              renderList();
+            }
+          } else {
+            audio.pause();
+            updateDeckPlayButton(d, false);
+            timeBox.classList.remove('ending-warning');
+            renderList();
+          }
+        });
+
+        document.getElementById(`deck-stop-${d}`).addEventListener('click', () => {
+          audio.pause();
+          audio.currentTime = 0;
+          updateDeckPlayButton(d, false);
+          timeBox.classList.remove('ending-warning');
+          renderList();
+        });
+
+        document.getElementById(`deck-prev-${d}`).addEventListener('click', () => {
+          if (audio.currentTime > 4) {
+            audio.currentTime = 0;
+            return;
+          }
+          const prevTrack = getNextTrackForDeck(d, -1);
+          if (prevTrack) loadTrackIntoDeck(d, prevTrack.id, !audio.paused);
+        });
+
+        document.getElementById(`deck-next-${d}`).addEventListener('click', () => {
+          const nextTrack = getNextTrackForDeck(d, 1);
+          if (nextTrack) loadTrackIntoDeck(d, nextTrack.id, !audio.paused);
+        });
+
+        // Mode Toggles
+        document.getElementById(`deck-rnd-${d}`).addEventListener('click', (e) => {
+          state.decks[d].random = !state.decks[d].random;
+          e.currentTarget.classList.toggle('mode-btn-active-cyan', state.decks[d].random);
+          saveState();
+        });
+
+        document.getElementById(`deck-rep-${d}`).addEventListener('click', (e) => {
+          state.decks[d].repeatList = !state.decks[d].repeatList;
+          e.currentTarget.classList.toggle('mode-btn-active-cyan', state.decks[d].repeatList);
+          saveState();
+        });
+
+        document.getElementById(`deck-rep1-${d}`).addEventListener('click', (e) => {
+          state.decks[d].repeatOne = !state.decks[d].repeatOne;
+          e.currentTarget.classList.toggle('mode-btn-active-purple', state.decks[d].repeatOne);
+          saveState();
+        });
+
+        document.getElementById(`deck-stopafter-${d}`).addEventListener('click', (e) => {
+          state.decks[d].stopAfter = !state.decks[d].stopAfter;
+          e.currentTarget.classList.toggle('mode-btn-active-orange', state.decks[d].stopAfter);
+        });
+
+        document.getElementById(`target-deck-${d}`).addEventListener('click', () => {
+          state.activeTargetDeck = d;
+          syncTargetDeckUI();
+          saveState();
+        });
+
+        document.getElementById(`deck-vol-${d}`).addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          state.decks[d].baseVolume = val / 100;
+          document.getElementById(`deck-vol-val-${d}`).textContent = `${val}%`;
+          updateAllVolumes();
+          saveState();
+        });
+
+        document.getElementById(`deck-sink-${d}`).addEventListener('change', (e) => {
+          state.decks[d].sinkId = e.target.value;
+          applySinkId(audioDecks[d], e.target.value, `Player ${d}`);
+          saveState();
+        });
+      });
+
+      function syncTargetDeckUI() {
+        [1, 2].forEach(d => {
+          const btn = document.getElementById(`target-deck-${d}`);
+          const isTarget = state.activeTargetDeck === d;
+          if (isTarget) {
+            btn.className = 'px-1.5 py-0.5 rounded border border-cyan-400 bg-cyan-500/25 text-[9px] font-bold text-cyan-200 transition';
+          } else {
+            btn.className = 'px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-[9px] font-semibold text-slate-400 transition';
+          }
+        });
+      }
+
+      // ==========================================
+      // 8. SOUNDBOARD / QUICK SFX PADS (F1 - F8) WITH FULL EDIT MODAL & IDB PERSISTENCE
+      // ==========================================
+      const sfxPads = [
+        { key: 'F1', label: 'Airhorn', icon: '📯', volume: 1.0, customUrl: null, hasCustomBlob: false, customFileName: '' },
+        { key: 'F2', label: 'Sirenă', icon: '🚨', volume: 1.0, customUrl: null, hasCustomBlob: false, customFileName: '' },
+        { key: 'F3', label: 'Aplauze', icon: '👏', volume: 1.0, customUrl: null, hasCustomBlob: false, customFileName: '' },
+        { key: 'F4', label: 'Tobe', icon: '🥁', volume: 1.0, customUrl: null, hasCustomBlob: false, customFileName: '' },
+        { key: 'F5', label: 'Râsete', icon: '😂', volume: 1.0, customUrl: null, hasCustomBlob: false, customFileName: '' },
+        { key: 'F6', label: 'Laser', icon: '⚡', volume: 1.0, customUrl: null, hasCustomBlob: false, customFileName: '' },
+        { key: 'F7', label: 'Whoosh', icon: '🌪️', volume: 1.0, customUrl: null, hasCustomBlob: false, customFileName: '' },
+        { key: 'F8', label: 'Ding', icon: '🔔', volume: 1.0, customUrl: null, hasCustomBlob: false, customFileName: '' }
+      ];
+
+      function triggerSfxPad(index) {
+        const pad = sfxPads[index];
+        if (!pad) return;
+
+        const btnEl = document.getElementById(`sfx-pad-btn-${index}`);
+        if (btnEl) {
+          btnEl.classList.add('mode-btn-active-purple');
+          setTimeout(() => btnEl.classList.remove('mode-btn-active-purple'), 260);
+        }
+
+        if (pad.customUrl) {
+          const sfxEl = new Audio(pad.customUrl);
+          sfxEl.volume = Math.min(1, Math.max(0, pad.volume ?? 1.0));
+          sfxEl.play().catch(err => showToast(`Eroare SFX: ${err.message}`));
+          return;
+        }
+
+        unlockAudioEngine();
+        const ctx = sharedSfxCtx;
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const volMult = Math.min(1.5, Math.max(0.1, pad.volume ?? 1.0));
+
+        if (index === 0) {
+          [440, 554.37, 659.25].forEach(freq => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq * 0.92, now);
+            osc.frequency.exponentialRampToValueAtTime(freq, now + 0.06);
+            gain.gain.setValueAtTime(0.14 * volMult, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.56);
+          });
+        } else if (index === 1) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.linearRampToValueAtTime(1180, now + 0.35);
+          osc.frequency.linearRampToValueAtTime(520, now + 0.7);
+          gain.gain.setValueAtTime(0.22 * volMult, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.76);
+        } else if (index === 2 || index === 6) {
+          const bufferSize = ctx.sampleRate * 0.8;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (index === 2 ? Math.abs(Math.sin(i * 0.004)) : 1);
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(index === 2 ? 1400 : 300, now);
+          if (index === 6) filter.frequency.exponentialRampToValueAtTime(2800, now + 0.65);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.28 * volMult, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+          noise.connect(filter).connect(gain).connect(ctx.destination);
+          noise.start(now);
+        } else if (index === 3) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.25);
+          gain.gain.setValueAtTime(0.45 * volMult, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (index === 4) {
+          [0, 0.14, 0.28, 0.42].forEach((offset, k) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(340 - k * 25, now + offset);
+            gain.gain.setValueAtTime(0.16 * volMult, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.12);
+          });
+        } else if (index === 5) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(1900, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+          gain.gain.setValueAtTime(0.22 * volMult, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else {
+          [880, 1760].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime((idx === 0 ? 0.25 : 0.1) * volMult, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.72);
+          });
+        }
+      }
+
+      let editingPadIndex = -1;
+      let pendingPadBlob = null;
+      let pendingPadFileName = '';
+      let pendingPadResetToDefault = false;
+
+      function openSfxEditModal(index) {
+        const pad = sfxPads[index];
+        if (!pad) return;
+        editingPadIndex = index;
+        pendingPadBlob = null;
+        pendingPadFileName = '';
+        pendingPadResetToDefault = false;
+
+        document.getElementById('sfx-modal-key-badge').textContent = pad.key;
+        document.getElementById('sfx-edit-icon').value = pad.icon;
+        document.getElementById('sfx-edit-label').value = pad.label;
+        document.getElementById('sfx-edit-source-name').textContent = pad.hasCustomBlob
+          ? (pad.customFileName || 'Fișier Audio Personalizat')
+          : 'Sintetizator Studio';
+        const volPct = Math.round((pad.volume ?? 1.0) * 100);
+        document.getElementById('sfx-edit-vol').value = volPct;
+        document.getElementById('sfx-edit-vol-val').textContent = `${volPct}%`;
+
+        document.getElementById('sfx-edit-modal').classList.remove('hidden');
+      }
+
+      function closeSfxEditModal() {
+        document.getElementById('sfx-edit-modal').classList.add('hidden');
+        editingPadIndex = -1;
+      }
+
+      document.getElementById('sfx-modal-close').addEventListener('click', closeSfxEditModal);
+      document.getElementById('sfx-edit-cancel-btn').addEventListener('click', closeSfxEditModal);
+      document.getElementById('sfx-edit-vol').addEventListener('input', (e) => {
+        document.getElementById('sfx-edit-vol-val').textContent = `${e.target.value}%`;
+      });
+
+      document.getElementById('sfx-edit-upload-btn').addEventListener('click', () => {
+        document.getElementById('input-pad-audio').click();
+      });
+
+      document.getElementById('sfx-edit-reset-sound-btn').addEventListener('click', () => {
+        pendingPadBlob = null;
+        pendingPadFileName = '';
+        pendingPadResetToDefault = true;
+        document.getElementById('sfx-edit-source-name').textContent = 'Sintetizator Studio (Implicit)';
+      });
+
+      document.getElementById('sfx-edit-preview-btn').addEventListener('click', () => {
+        if (editingPadIndex < 0) return;
+        if (pendingPadBlob) {
+          const tempEl = new Audio(URL.createObjectURL(pendingPadBlob));
+          tempEl.volume = Math.min(1, Number(document.getElementById('sfx-edit-vol').value) / 100);
+          tempEl.play();
+        } else {
+          triggerSfxPad(editingPadIndex);
+        }
+      });
+
+      document.getElementById('sfx-edit-save-btn').addEventListener('click', async () => {
+        if (editingPadIndex < 0) return;
+        const pad = sfxPads[editingPadIndex];
+        const newIcon = document.getElementById('sfx-edit-icon').value.trim() || '🔊';
+        const newLabel = document.getElementById('sfx-edit-label').value.trim() || pad.key;
+        const newVol = Number(document.getElementById('sfx-edit-vol').value) / 100;
+
+        pad.icon = newIcon;
+        pad.label = newLabel;
+        pad.volume = newVol;
+
+        if (pendingPadResetToDefault) {
+          pad.customUrl = null;
+          pad.hasCustomBlob = false;
+          pad.customFileName = '';
+        } else if (pendingPadBlob) {
+          pad.customUrl = URL.createObjectURL(pendingPadBlob);
+          pad.hasCustomBlob = true;
+          pad.customFileName = pendingPadFileName;
+          await saveBlobToIDB(`sfx_pad_${editingPadIndex}`, pendingPadBlob, { label: pad.label });
+        }
+
+        renderSfxPads();
+        saveState();
+        showToast(`Pad ${pad.key} („${pad.label}”) salvat!`);
+        closeSfxEditModal();
+      });
+
+      function renderSfxPads() {
+        const grid = document.getElementById('sfx-pads-grid');
+        grid.innerHTML = '';
+        sfxPads.forEach((pad, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'relative flex items-center';
+
+          const btn = document.createElement('button');
+          btn.id = `sfx-pad-btn-${idx}`;
+          btn.className = `w-full py-1 px-1.5 rounded-lg ${
+            pad.hasCustomBlob
+              ? 'bg-purple-950/50 hover:bg-purple-900/60 border border-purple-500/50'
+              : 'bg-slate-900 hover:bg-slate-800 border border-slate-700/90'
+          } flex items-center justify-between text-left transition active:scale-95 min-w-0`;
+          btn.innerHTML = `
+            <span class="text-[9px] font-semibold text-slate-100 truncate">${pad.icon} ${pad.label}</span>
+            <span class="text-[8px] font-mono-tech text-purple-300/80 ml-0.5 shrink-0">${pad.key}</span>
+          `;
+          btn.addEventListener('click', () => triggerSfxPad(idx));
+
+          const editBtn = document.createElement('button');
+          editBtn.title = `Editează numele și sunetul pentru ${pad.key}`;
+          editBtn.className = 'ml-0.5 px-1 py-1 rounded bg-slate-900 hover:bg-purple-900/50 border border-slate-800 text-[8px] text-cyan-300 shrink-0';
+          editBtn.textContent = '✏️';
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openSfxEditModal(idx);
+          });
+
+          wrap.appendChild(btn);
+          wrap.appendChild(editBtn);
+          grid.appendChild(wrap);
+        });
+      }
+
+      document.getElementById('input-pad-audio').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file && editingPadIndex >= 0) {
+          pendingPadBlob = file;
+          pendingPadFileName = file.name;
+          pendingPadResetToDefault = false;
+          document.getElementById('sfx-edit-source-name').textContent = file.name;
+          const labelInput = document.getElementById('sfx-edit-label');
+          if (!labelInput.value.trim() || labelInput.value === sfxPads[editingPadIndex].label) {
+            labelInput.value = file.name.replace(/\.[^/.]+$/, '').slice(0, 18);
+          }
+        }
+        e.target.value = '';
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key >= 'F1' && e.key <= 'F8') {
+          const idx = parseInt(e.key.slice(1), 10) - 1;
+          if (idx >= 0 && idx < sfxPads.length) {
+            e.preventDefault();
+            triggerSfxPad(idx);
+          }
+        }
+      });
+
+      // ==========================================
+      // 9. REAL STEREO WAV GENERATOR & FILE LOADING
+      // ==========================================
+      function createStereoWavBlob(durationSec = 18, baseFreq = 110, isJingle = false) {
+        const sampleRate = 44100;
+        const numChannels = 2;
+        const numSamples = Math.floor(sampleRate * durationSec);
+        const bytesPerSample = 2;
+        const blockAlign = numChannels * bytesPerSample;
+        const byteRate = sampleRate * blockAlign;
+        const dataSize = numSamples * blockAlign;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        }
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true); // 16-bit
+        writeStr(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const bpm = isJingle ? 132 : 124;
+        const beatDur = 60 / bpm;
+        const chordRatios = [1, 1.25, 1.5, 1.875];
+        let offset = 44;
+
+        for (let i = 0; i < numSamples; i++) {
+          const t = i / sampleRate;
+          const beatPos = (t % beatDur) / beatDur;
+          const barIdx = Math.floor(t / (beatDur * 4)) % 4;
+          const root = baseFreq * (barIdx === 0 ? 1 : barIdx === 1 ? 1.122 : barIdx === 2 ? 0.891 : 1.335);
+
+          // Kick drum punch on every beat
+          const kickEnv = Math.exp(-beatPos * 14);
+          const kick = Math.sin(2 * Math.PI * (48 + 110 * kickEnv) * t) * kickEnv * (isJingle ? 0.25 : 0.42);
+
+          // Melodic synth arp / pad
+          const noteIdx = Math.floor(t / (beatDur * 0.5)) % chordRatios.length;
+          const noteFreq = root * 2 * chordRatios[noteIdx];
+          const env = Math.min(1, t * 8) * Math.min(1, (durationSec - t) * 4);
+          const leadL = Math.sin(2 * Math.PI * noteFreq * t) * 0.22;
+          const leadR = Math.sin(2 * Math.PI * (noteFreq * 1.004) * t + 0.3) * 0.22;
+          const bass = Math.sin(2 * Math.PI * (root * 0.5) * t) * 0.24 * (1 - beatPos * 0.4);
+
+          const sampleL = Math.max(-0.95, Math.min(0.95, (kick + leadL + bass) * env));
+          const sampleR = Math.max(-0.95, Math.min(0.95, (kick + leadR + bass) * env));
+
+          view.setInt16(offset, sampleL * 32767, true);
+          view.setInt16(offset + 2, sampleR * 32767, true);
+          offset += 4;
+        }
+
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      async function loadDemoStudioContent() {
+        unlockAudioEngine();
+        showToast('Se generează piesele & jingle-urile studio...');
+
+        const demoTracks = [
+          { name: 'DJ GOP Ovi - Studio Beat Mix 01 (124 BPM)', freq: 110, dur: 24 },
+          { name: 'DJ GOP Ovi - Club Sunset Groove 02 (124 BPM)', freq: 130.81, dur: 24 },
+          { name: 'DJ GOP Ovi - Petrecere Live Bass 03 (124 BPM)', freq: 98.0, dur: 22 },
+          { name: 'DJ GOP Ovi - Midnight Neon Synth 04 (124 BPM)', freq: 146.83, dur: 22 }
+        ];
+
+        const demoJingles = [
+          { name: 'Jingle 01 - Asculți DJ GOP Ovi Live!', freq: 220, dur: 4.5 },
+          { name: 'Jingle 02 - Mixuri Non-Stop & Dedicații!', freq: 261.63, dur: 4.5 }
+        ];
+
+        const addedTrackIds = [];
+        for (const dt of demoTracks) {
+          const blob = createStereoWavBlob(dt.dur, dt.freq, false);
+          const id = generateId();
+          const url = URL.createObjectURL(blob);
+          state.playlist.push({
+            id,
+            name: dt.name,
+            url,
+            blob,
+            duration: dt.dur,
+            gain: 1.0,
+            isDemo: true
+          });
+          addedTrackIds.push(id);
+          await saveBlobToIDB(id, blob, { name: dt.name });
+        }
+
+        for (const dj of demoJingles) {
+          const blob = createStereoWavBlob(dj.dur, dj.freq, true);
+          const id = generateId();
+          const url = URL.createObjectURL(blob);
+          state.jingles.push({
+            id,
+            name: dj.name,
+            url,
+            blob,
+            duration: dj.dur,
+            isDemo: true
+          });
+          await saveBlobToIDB(id, blob, { name: dj.name });
+        }
+
+        if (addedTrackIds[0]) {
+          await loadTrackIntoDeck(1, addedTrackIds[0], false);
+        }
+        if (addedTrackIds[1]) {
+          await loadTrackIntoDeck(2, addedTrackIds[1], false);
+        }
+
+        updateTabCounts();
+        renderList();
+        saveState();
+        showToast('✨ Demo încărcat în P1, P2 & Jingles! Apasă ▶');
+      }
+
+      async function addAudioFilesToTarget(fileList, target = 'playlist') {
+        const files = Array.from(fileList || []).filter(f =>
+          f.type.startsWith('audio/') || /\.(mp3|wav|ogg|flac|m4a|aac|opus|wma)$/i.test(f.name)
+        );
+
+        if (files.length === 0) {
+          showToast('Niciun fișier audio valid selectat.');
+          return;
+        }
+
+        files.sort((a, b) => a.name.localeCompare(b.name, 'ro', { numeric: true }));
+
+        let firstAddedId = null;
+        for (const file of files) {
+          const id = generateId();
+          const cleanName = file.name.replace(/\.[^/.]+$/, '');
+          const url = URL.createObjectURL(file);
+          const entry = {
+            id,
+            name: cleanName,
+            url,
+            blob: file,
+            duration: 0,
+            gain: 1.0,
+            pathHint: file.webkitRelativePath || file.name
+          };
+
+          if (target === 'jingles') {
+            state.jingles.push(entry);
+          } else {
+            state.playlist.push(entry);
+            if (!firstAddedId) firstAddedId = id;
+          }
+          await saveBlobToIDB(id, file, { name: cleanName });
+        }
+
+        if (target === 'playlist' && firstAddedId && !state.decks[state.activeTargetDeck].trackId) {
+          await loadTrackIntoDeck(state.activeTargetDeck, firstAddedId, false);
+        }
+
+        updateTabCounts();
+        renderList();
+        saveState();
+        showToast(`✅ ${files.length} fișiere adăugate în ${target === 'jingles' ? 'Jingles' : 'Playlist'}!`);
+      }
+
+      async function parsePlaylistFile(file) {
+        try {
+          const text = await file.text();
+          const ext = file.name.split('.').pop().toLowerCase();
+          const titles = [];
+
+          if (ext === 'json') {
+            const parsed = JSON.parse(text);
+            const arr = Array.isArray(parsed) ? parsed : (parsed.playlistMeta || parsed.tracks || []);
+            arr.forEach(item => {
+              const title = typeof item === 'string' ? item : (item.name || item.title);
+              if (title) titles.push(title);
+            });
+          } else if (ext === 'pls') {
+            text.split(/\r?\n/).forEach(line => {
+              const m = line.match(/^Title\d+=(.+)$/i);
+              if (m) titles.push(m[1].trim());
+            });
+          } else if (ext === 'xspf') {
+            const matches = [...text.matchAll(/<title>(.*?)<\/title>/gi)];
+            matches.forEach(m => {
+              if (m[1]) titles.push(m[1].trim());
+            });
+          } else {
+            // .m3u, .m3u8, .txt, .csv
+            text.split(/\r?\n/).forEach(line => {
+              const trimmed = line.trim();
+              if (!trimmed || trimmed.startsWith('#EXTM3U')) return;
+              if (trimmed.startsWith('#EXTINF:')) {
+                const commaIdx = trimmed.indexOf(',');
+                if (commaIdx !== -1) titles.push(trimmed.slice(commaIdx + 1).trim());
+              } else if (!trimmed.startsWith('#')) {
+                const base = trimmed.split(/[\\/]/).pop().replace(/\.[^/.]+$/, '');
+                if (base) titles.push(base);
+              }
+            });
+          }
+
+          if (titles.length === 0) {
+            showToast('Lista nu conține titluri recunoscute.');
+            return;
+          }
+
+          titles.forEach(title => {
+            state.playlist.push({
+              id: generateId(),
+              name: title,
+              url: null,
+              blob: null,
+              duration: 0,
+              gain: 1.0
+            });
+          });
+
+          updateTabCounts();
+          renderList();
+          saveState();
+          showToast(`📋 ${titles.length} titluri importate din ${file.name}`);
+        } catch (err) {
+          showToast(`Eroare import listă: ${err.message}`);
+        }
+      }
+
+      // ==========================================
+      // 10. LIST RENDERING (PLAYLIST / FIFO QUEUE / HISTORY / JINGLES)
+      // ==========================================
+      function clearEntirePlaylist() {
+        state.playlist.forEach(t => {
+          if (t.url) {
+            try { URL.revokeObjectURL(t.url); } catch (e) {}
+          }
+        });
+        state.playlist = [];
+        state.priorityQueue = [];
+        updatePriorityQueueUI();
+        updateTabCounts();
+        renderList();
+        saveState();
+        showToast('🗑️ Întregul Playlist a fost golit!');
+      }
+
+      function clearAllJingles() {
+        audioJingle.pause();
+        audioJingle.currentTime = 0;
+        state.jingles.forEach(j => {
+          if (j.url) {
+            try { URL.revokeObjectURL(j.url); } catch (e) {}
+          }
+        });
+        state.jingles = [];
+        state.jingleIndex = -1;
+        state.jingleCurrentId = null;
+        document.getElementById('jingle-now-playing').textContent = 'Pregătit — încarcă jingle-uri';
+        updateTabCounts();
+        renderList();
+        saveState();
+        showToast('🗑️ Toate Jingle-urile au fost șterse!');
+      }
+
+      let confirmClearPlaylistTimer = null;
+      document.getElementById('btn-clear-playlist').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        if (state.playlist.length === 0) {
+          showToast('Playlist-ul este deja gol.');
+          return;
+        }
+        if (btn.dataset.confirm !== '1') {
+          btn.dataset.confirm = '1';
+          btn.textContent = '⚠️ Sigur?';
+          btn.classList.add('bg-rose-700', 'text-white');
+          clearTimeout(confirmClearPlaylistTimer);
+          confirmClearPlaylistTimer = setTimeout(() => {
+            btn.dataset.confirm = '0';
+            btn.textContent = '🗑️ Playlist';
+            btn.classList.remove('bg-rose-700', 'text-white');
+          }, 3000);
+          return;
+        }
+        clearTimeout(confirmClearPlaylistTimer);
+        btn.dataset.confirm = '0';
+        btn.textContent = '🗑️ Playlist';
+        btn.classList.remove('bg-rose-700', 'text-white');
+        clearEntirePlaylist();
+      });
+
+      let confirmClearJinglesTimer = null;
+      document.getElementById('btn-clear-jingles').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        if (state.jingles.length === 0) {
+          showToast('Lista de Jingles este deja goală.');
+          return;
+        }
+        if (btn.dataset.confirm !== '1') {
+          btn.dataset.confirm = '1';
+          btn.textContent = '⚠️ Sigur?';
+          btn.classList.add('bg-amber-700', 'text-white');
+          clearTimeout(confirmClearJinglesTimer);
+          confirmClearJinglesTimer = setTimeout(() => {
+            btn.dataset.confirm = '0';
+            btn.textContent = '🗑️ Jingles';
+            btn.classList.remove('bg-amber-700', 'text-white');
+          }, 3000);
+          return;
+        }
+        clearTimeout(confirmClearJinglesTimer);
+        btn.dataset.confirm = '0';
+        btn.textContent = '🗑️ Jingles';
+        btn.classList.remove('bg-amber-700', 'text-white');
+        clearAllJingles();
+      });
+
+      function updateTabCounts() {
+        document.getElementById('count-playlist').textContent = state.playlist.length;
+        document.getElementById('count-queue').textContent = state.priorityQueue.length;
+        document.getElementById('count-history').textContent = state.history.length;
+        document.getElementById('count-jingles-tab').textContent = state.jingles.length;
+        document.getElementById('jingle-count-badge').textContent = `(${state.jingles.length})`;
+
+        const tabQueueBtn = document.getElementById('tab-queue');
+        if (tabQueueBtn) {
+          if (state.priorityQueue.length > 0) {
+            tabQueueBtn.classList.add('bg-amber-500/25', 'border-amber-400', 'text-amber-200');
+          } else {
+            tabQueueBtn.classList.remove('bg-amber-500/25', 'border-amber-400', 'text-amber-200');
+          }
+        }
+      }
+
+      function setActiveTab(tabName) {
+        state.activeTab = tabName;
+        const tabs = {
+          playlist: document.getElementById('tab-playlist'),
+          queue: document.getElementById('tab-queue'),
+          history: document.getElementById('tab-history'),
+          jingles: document.getElementById('tab-jingles')
+        };
+        Object.entries(tabs).forEach(([key, el]) => {
+          if (!el) return;
+          if (key === tabName) {
+            el.className = key === 'queue'
+              ? 'px-1.5 py-0.5 rounded-md bg-amber-500/25 border border-amber-400 text-[9px] font-bold text-amber-200'
+              : 'px-1.5 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/50 text-[9px] font-bold text-cyan-200';
+          } else {
+            el.className = key === 'queue'
+              ? 'px-1.5 py-0.5 rounded-md bg-slate-900 border border-amber-500/40 text-[9px] font-bold text-amber-300'
+              : 'px-1.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[9px] font-semibold text-slate-400';
+          }
+        });
+        renderList();
+      }
+
+      function renderList() {
+        const container = document.getElementById('list-container');
+        container.innerHTML = '';
+        const q = state.searchQuery.trim().toLowerCase();
+
+        if (state.activeTab === 'playlist') {
+          const filtered = q ? state.playlist.filter(t => t.name.toLowerCase().includes(q)) : state.playlist;
+          if (filtered.length === 0) {
+            container.innerHTML = `<div class="py-6 text-center text-[10px] text-slate-500">Nicio piesă în playlist. Apasă <strong class="text-cyan-300">+Fișiere</strong>, <strong class="text-purple-300">+Dosar</strong> sau <strong class="text-amber-300">✨ Demo</strong>.</div>`;
+            return;
+          }
+
+          filtered.forEach((track, idx) => {
+            const isLoadedP1 = state.decks[1].trackId === track.id;
+            const isLoadedP2 = state.decks[2].trackId === track.id;
+            const isPlayingP1 = isLoadedP1 && !audioDecks[1].paused;
+            const isPlayingP2 = isLoadedP2 && !audioDecks[2].paused;
+            const queuePos = state.priorityQueue.indexOf(track.id);
+
+            const row = document.createElement('div');
+            row.dataset.playlistId = track.id;
+            row.draggable = true;
+            row.className = `flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg text-[10px] transition cursor-pointer ${
+              isPlayingP1 || isPlayingP2
+                ? 'bg-cyan-500/15 border border-cyan-400/40 text-white font-semibold'
+                : queuePos !== -1
+                  ? 'bg-amber-500/10 border border-amber-500/30 text-slate-100'
+                  : 'hover:bg-slate-800/70 text-slate-200'
+            }`;
+
+            row.innerHTML = `
+              <div class="flex items-center gap-1 min-w-0 flex-1">
+                <span class="font-mono-tech text-[9px] text-slate-500 w-4 shrink-0">${idx + 1}.</span>
+                ${queuePos !== -1 ? `<span class="px-1 py-0.2 rounded bg-amber-500 text-slate-950 font-mono-tech text-[8px] font-extrabold shrink-0">#${queuePos + 1}</span>` : ''}
+                ${isPlayingP1 ? '<span class="text-cyan-400 text-[9px] shrink-0">▶P1</span>' : ''}
+                ${isPlayingP2 ? '<span class="text-orange-400 text-[9px] shrink-0">▶P2</span>' : ''}
+                <span class="truncate" title="${track.name}">${track.name}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-enqueue-fifo title="Adaugă în Coada Prioritară (FIFO) — rulează imediat după piesa curentă, în ordinea adăugării" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[9px] font-bold">⏭+1</button>
+                <button data-load-p1 class="px-1.5 py-0.5 rounded ${isLoadedP1 ? 'bg-cyan-500 text-slate-950 font-extrabold' : 'bg-slate-800 hover:bg-cyan-500/30 text-cyan-300'} text-[9px] font-bold">[1]</button>
+                <button data-load-p2 class="px-1.5 py-0.5 rounded ${isLoadedP2 ? 'bg-orange-500 text-slate-950 font-extrabold' : 'bg-slate-800 hover:bg-orange-500/30 text-orange-300'} text-[9px] font-bold">[2]</button>
+                <button data-del-track title="Scoate această piesă din playlist" class="px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-rose-900/70 text-slate-400 hover:text-rose-200 text-[9px] font-bold">✕</button>
+              </div>
+            `;
+
+            row.addEventListener('click', (e) => {
+              if (e.target.closest('[data-enqueue-fifo]') || e.target.closest('[data-load-p1]') || e.target.closest('[data-load-p2]') || e.target.closest('[data-del-track]')) return;
+              loadTrackIntoDeck(state.activeTargetDeck, track.id, false);
+              showToast(`Încărcat în Player ${state.activeTargetDeck}`);
+            });
+
+            row.querySelector('[data-enqueue-fifo]').addEventListener('click', (e) => {
+              e.stopPropagation();
+              enqueueTrackPriority(track.id);
+            });
+
+            row.querySelector('[data-load-p1]').addEventListener('click', (e) => {
+              e.stopPropagation();
+              loadTrackIntoDeck(1, track.id, false);
+            });
+
+            row.querySelector('[data-load-p2]').addEventListener('click', (e) => {
+              e.stopPropagation();
+              loadTrackIntoDeck(2, track.id, false);
+            });
+
+            row.querySelector('[data-del-track]').addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (track.url) {
+                try { URL.revokeObjectURL(track.url); } catch (err) {}
+              }
+              state.playlist = state.playlist.filter(t => t.id !== track.id);
+              state.priorityQueue = state.priorityQueue.filter(id => id !== track.id);
+              updatePriorityQueueUI();
+              updateTabCounts();
+              renderList();
+              saveState();
+              showToast(`Piesa „${track.name}” a fost scoasă.`);
+            });
+
+            row.addEventListener('dragstart', (e) => {
+              e.dataTransfer.setData('text/track-id', track.id);
+            });
+
+            container.appendChild(row);
+          });
+        } else if (state.activeTab === 'queue') {
+          if (state.priorityQueue.length === 0) {
+            container.innerHTML = `<div class="py-6 text-center text-[10px] text-slate-500 px-3">Coada Prioritară este goală.<br/>Caută o piesă în Playlist și apasă <strong class="text-amber-300">⏭+1</strong>. Prima adăugată rulează prima, următoarea intră sub ea, iar modul Random este blocat până se termină coada.</div>`;
+            return;
+          }
+
+          state.priorityQueue.forEach((trackId, qIdx) => {
+            const track = state.playlist.find(t => t.id === trackId);
+            if (!track) return;
+
+            const row = document.createElement('div');
+            row.className = `flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg text-[10px] ${
+              qIdx === 0 ? 'bg-amber-500/20 border border-amber-400/50 text-white font-semibold' : 'bg-slate-900/70 text-slate-200'
+            }`;
+            row.innerHTML = `
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="px-1.5 py-0.2 rounded ${qIdx === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-300'} font-mono-tech text-[9px] font-extrabold shrink-0">#${qIdx + 1}</span>
+                <span class="truncate" title="${track.name}">${track.name}</span>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button data-q-up title="Mută mai sus" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] text-slate-300" ${qIdx === 0 ? 'disabled style="opacity:0.35"' : ''}>↑</button>
+                <button data-q-down title="Mută mai jos" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] text-slate-300" ${qIdx === state.priorityQueue.length - 1 ? 'disabled style="opacity:0.35"' : ''}>↓</button>
+                <button data-q-del title="Scoate din coadă" class="px-1 py-0.5 rounded bg-rose-950/70 hover:bg-rose-900 text-[9px] text-rose-300 ml-0.5">✕</button>
+              </div>
+            `;
+            row.querySelector('[data-q-up]').addEventListener('click', () => movePriorityQueueItem(qIdx, -1));
+            row.querySelector('[data-q-down]').addEventListener('click', () => movePriorityQueueItem(qIdx, 1));
+            row.querySelector('[data-q-del]').addEventListener('click', () => removePriorityQueueAt(qIdx));
+            container.appendChild(row);
+          });
+        } else if (state.activeTab === 'history') {
+          const filtered = q ? state.history.filter(h => h.name.toLowerCase().includes(q)) : state.history;
+          if (filtered.length === 0) {
+            container.innerHTML = `<div class="py-6 text-center text-[10px] text-slate-500">Istoricul ultimelor 100 de piese redate este gol.</div>`;
+            return;
+          }
+          filtered.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-1.5 px-1.5 py-1 text-[10px] text-slate-300';
+            row.innerHTML = `
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-mono-tech text-[9px] text-purple-400 shrink-0">${idx + 1}.</span>
+                <span class="px-1 rounded bg-slate-800 font-mono-tech text-[8px] text-cyan-300 shrink-0">${item.deckLabel}</span>
+                <span class="truncate">${item.name}</span>
+              </div>
+              <span class="font-mono-tech text-[8px] text-slate-500 shrink-0">${item.playedAt}</span>
+            `;
+            container.appendChild(row);
+          });
+        } else if (state.activeTab === 'jingles') {
+          const filtered = q ? state.jingles.filter(j => j.name.toLowerCase().includes(q)) : state.jingles;
+          if (filtered.length === 0) {
+            container.innerHTML = `<div class="py-6 text-center text-[10px] text-slate-500">Niciun jingle încărcat. Folosește <strong class="text-amber-300">+Fiș</strong> sau <strong class="text-amber-300">+Dos</strong> din panoul P3 Jingles.</div>`;
+            return;
+          }
+          filtered.forEach((jingle, idx) => {
+            const isCurrent = state.jingleCurrentId === jingle.id && !audioJingle.paused;
+            const row = document.createElement('div');
+            row.className = `flex items-center justify-between gap-1.5 px-1.5 py-1 rounded-lg text-[10px] cursor-pointer ${
+              isCurrent ? 'bg-amber-500/20 border border-amber-400/50 text-amber-200 font-semibold' : 'hover:bg-slate-800/70 text-slate-200'
+            }`;
+            row.innerHTML = `
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="font-mono-tech text-[9px] text-amber-400 w-4 shrink-0">${idx + 1}.</span>
+                <span class="truncate">${jingle.name}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-play-jingle class="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/40 text-[9px] font-bold text-amber-200">⚡ Redă</button>
+                <button data-del-jingle title="Șterge acest jingle" class="px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-rose-900/70 text-slate-400 hover:text-rose-200 text-[9px] font-bold">✕</button>
+              </div>
+            `;
+            row.addEventListener('click', (e) => {
+              if (e.target.closest('[data-del-jingle]')) return;
+              state.jingleIndex = state.jingles.findIndex(x => x.id === jingle.id) - 1;
+              playNextJingle();
+            });
+            row.querySelector('[data-del-jingle]').addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (jingle.url) {
+                try { URL.revokeObjectURL(jingle.url); } catch (err) {}
+              }
+              state.jingles = state.jingles.filter(j => j.id !== jingle.id);
+              updateTabCounts();
+              renderList();
+              saveState();
+              showToast(`Jingle-ul „${jingle.name}” a fost șters.`);
+            });
+            container.appendChild(row);
+          });
+        }
+      }
+
+      // ==========================================
+      // 11. EVENT WIRING, DRAG & DROP, BACKUP & INIT
+      // ==========================================
+      document.getElementById('crossfader-range').addEventListener('input', (e) => {
+        state.crossfader = Number(e.target.value);
+        updateAllVolumes();
+        saveState();
+      });
+
+      document.getElementById('xfader-center-btn').addEventListener('click', () => {
+        state.crossfader = 50;
+        document.getElementById('crossfader-range').value = 50;
+        updateAllVolumes();
+        saveState();
+      });
+
+      document.getElementById('xfader-left-assign').addEventListener('change', (e) => {
+        state.xfaderLeft = Number(e.target.value);
+        updateAllVolumes();
+        saveState();
+      });
+
+      document.getElementById('xfader-right-assign').addEventListener('change', (e) => {
+        state.xfaderRight = Number(e.target.value);
+        updateAllVolumes();
+        saveState();
+      });
+
+      document.getElementById('automix-mode').addEventListener('change', (e) => {
+        state.autoMixSeconds = Number(e.target.value);
+        document.getElementById('automix-status').textContent = state.autoMixSeconds > 0
+          ? `Auto-Mix activ (${state.autoMixSeconds}s)`
+          : 'Crossfade manual activ';
+        saveState();
+      });
+
+      // Playlist & Jingle Upload Buttons
+      document.getElementById('btn-add-files').addEventListener('click', () => {
+        document.getElementById('input-files').click();
+      });
+      document.getElementById('input-files').addEventListener('change', (e) => {
+        addAudioFilesToTarget(e.target.files, 'playlist');
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-add-folder').addEventListener('click', () => {
+        document.getElementById('input-folder').click();
+      });
+      document.getElementById('input-folder').addEventListener('change', (e) => {
+        addAudioFilesToTarget(e.target.files, 'playlist');
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-add-list').addEventListener('click', () => {
+        document.getElementById('input-playlist-file').click();
+      });
+      document.getElementById('input-playlist-file').addEventListener('change', (e) => {
+        if (e.target.files[0]) parsePlaylistFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      document.getElementById('jingle-load-btn').addEventListener('click', () => {
+        document.getElementById('input-jingle-files').click();
+      });
+      document.getElementById('input-jingle-files').addEventListener('change', (e) => {
+        addAudioFilesToTarget(e.target.files, 'jingles');
+        e.target.value = '';
+      });
+
+      document.getElementById('jingle-folder-btn').addEventListener('click', () => {
+        document.getElementById('input-jingle-folder').click();
+      });
+      document.getElementById('input-jingle-folder').addEventListener('change', (e) => {
+        addAudioFilesToTarget(e.target.files, 'jingles');
+        e.target.value = '';
+      });
+
+      // Tabs & Search
+      document.getElementById('tab-playlist').addEventListener('click', () => setActiveTab('playlist'));
+      document.getElementById('tab-queue').addEventListener('click', () => setActiveTab('queue'));
+      document.getElementById('tab-history').addEventListener('click', () => setActiveTab('history'));
+      document.getElementById('tab-jingles').addEventListener('click', () => setActiveTab('jingles'));
+
+      const searchInput = document.getElementById('playlist-search');
+      const searchClearBtn = document.getElementById('playlist-search-clear');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        searchClearBtn.classList.toggle('hidden', !state.searchQuery);
+        if (state.searchQuery.trim() && state.activeTab !== 'playlist' && state.activeTab !== 'jingles' && state.activeTab !== 'history') {
+          setActiveTab('playlist');
+        } else {
+          renderList();
+        }
+      });
+
+      searchClearBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        searchClearBtn.classList.add('hidden');
+        renderList();
+      });
+
+      // Header Buttons: Author Logo Info, Test Sound, Demo, Export/Import Backup
+      const authorModal = document.getElementById('author-info-modal');
+      const headerCustomImg = document.getElementById('header-custom-logo-img');
+      const headerDefaultSvg = document.getElementById('header-default-logo-svg');
+      const modalCustomImg = document.getElementById('author-modal-custom-img');
+      const modalDefaultSvg = document.getElementById('author-modal-default-svg');
+
+      // Render high-resolution 512x512 Studio Launcher & PWA Install Icon onto Canvas -> Blob URL
+      function createStudioLauncherIconBlob(size = 512) {
+        return new Promise((resolve) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const s = size / 512;
+
+          // Rounded square background
+          const r = 92 * s;
+          ctx.beginPath();
+          ctx.moveTo(r, 0);
+          ctx.lineTo(size - r, 0);
+          ctx.quadraticCurveTo(size, 0, size, r);
+          ctx.lineTo(size, size - r);
+          ctx.quadraticCurveTo(size, size, size - r, size);
+          ctx.lineTo(r, size);
+          ctx.quadraticCurveTo(0, size, 0, size - r);
+          ctx.lineTo(0, r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.closePath();
+          ctx.clip();
+
+          // Sunset / Studio Sky & Dark Stage Radial Gradient
+          const bgGrad = ctx.createRadialGradient(256 * s, 210 * s, 25 * s, 256 * s, 256 * s, 320 * s);
+          bgGrad.addColorStop(0, '#ffe066');
+          bgGrad.addColorStop(0.28, '#ff7b00');
+          bgGrad.addColorStop(0.62, '#111827');
+          bgGrad.addColorStop(1, '#030712');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, size, size);
+
+          // Neon Ring (Orange left -> Cyan right)
+          ctx.lineWidth = 18 * s;
+          const ringGrad = ctx.createLinearGradient(70 * s, 80 * s, 440 * s, 400 * s);
+          ringGrad.addColorStop(0, '#ff8c00');
+          ringGrad.addColorStop(0.5, '#00f0ff');
+          ringGrad.addColorStop(1, '#b829ea');
+          ctx.strokeStyle = ringGrad;
+          ctx.beginPath();
+          ctx.arc(256 * s, 240 * s, 165 * s, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Studio Headphones Arch
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 24 * s;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(256 * s, 245 * s, 128 * s, Math.PI, 0, false);
+          ctx.stroke();
+
+          // Left & Right Earcups
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 5 * s;
+          ctx.beginPath();
+          ctx.roundRect(102 * s, 200 * s, 42 * s, 95 * s, 18 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ff8c00';
+          ctx.beginPath();
+          ctx.roundRect(368 * s, 200 * s, 42 * s, 95 * s, 18 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          // Center Vintage Studio Microphone
+          const micGrad = ctx.createLinearGradient(210 * s, 130 * s, 302 * s, 280 * s);
+          micGrad.addColorStop(0, '#f8fafc');
+          micGrad.addColorStop(0.5, '#94a3b8');
+          micGrad.addColorStop(1, '#334155');
+          ctx.fillStyle = micGrad;
+          ctx.beginPath();
+          ctx.roundRect(212 * s, 130 * s, 88 * s, 145 * s, 44 * s);
+          ctx.fill();
+
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 4 * s;
+          for (let y = 158; y <= 245; y += 16) {
+            ctx.beginPath();
+            ctx.moveTo(220 * s, y * s);
+            ctx.lineTo(292 * s, y * s);
+            ctx.stroke();
+          }
+
+          // Equalizer Bars behind banner
+          const eqColors = ['#00f0ff', '#b829ea', '#ff6b00', '#00f0ff', '#d946ef', '#f59e0b'];
+          for (let col = 0; col < 6; col++) {
+            const bx = (182 + col * 25) * s;
+            const heights = [62, 85, 98, 76, 92, 68];
+            ctx.fillStyle = eqColors[col];
+            ctx.fillRect(bx, (375 - heights[col]) * s, 18 * s, heights[col] * s);
+          }
+
+          // Wooden Banner Plaque ("DJ GOP Ovidiu Studio")
+          ctx.save();
+          ctx.translate(256 * s, 315 * s);
+          ctx.rotate(-0.04);
+          const woodGrad = ctx.createLinearGradient(-195 * s, -48 * s, 195 * s, 48 * s);
+          woodGrad.addColorStop(0, '#2b1810');
+          woodGrad.addColorStop(0.5, '#4e2e1e');
+          woodGrad.addColorStop(1, '#24130c');
+          ctx.fillStyle = woodGrad;
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 5 * s;
+          ctx.beginPath();
+          ctx.roundRect(-195 * s, -48 * s, 390 * s, 96 * s, 18 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.shadowColor = 'rgba(0,0,0,0.85)';
+          ctx.shadowBlur = 8 * s;
+          ctx.textAlign = 'center';
+          ctx.font = `900 ${Math.round(40 * s)}px Inter, sans-serif`;
+          ctx.fillText('DJ GOP', 0, -5 * s);
+          ctx.fillStyle = '#fde68a';
+          ctx.font = `800 ${Math.round(31 * s)}px Inter, sans-serif`;
+          ctx.fillText('Ovidiu Studio', 0, 32 * s);
+          ctx.restore();
+
+          // Turntable Vinyl Disc (Bottom Right)
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4 * s;
+          ctx.beginPath();
+          ctx.ellipse(380 * s, 435 * s, 76 * s, 28 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.ellipse(380 * s, 435 * s, 22 * s, 8 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          canvas.toBlob((blob) => resolve(blob), 'image/png');
+        });
+      }
+
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      async function applyLauncherAndInstallIcons(customBlob = null) {
+        const iconBlob = customBlob || await createStudioLauncherIconBlob(512);
+        if (!iconBlob) return;
+        const iconUrl = URL.createObjectURL(iconBlob);
+
+        // Update Favicon & Apple Touch Icon for home-screen / desktop launcher
+        const favLink = document.getElementById('dynamic-favicon');
+        const appleLink = document.getElementById('dynamic-apple-icon');
+        if (favLink) favLink.href = iconUrl;
+        if (appleLink) appleLink.href = iconUrl;
+
+        // Build dynamic PWA Web App Manifest for Windows & Android installation
+        const manifestObj = {
+          name: 'DJ GOP Ovidiu Studio',
+          short_name: 'DJ GOP Ovidiu',
+          description: 'Player Multimedia DJ GOP Ovidiu (Format 9:16) pentru Windows și Android',
+          start_url: window.location.href,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#090b12',
+          theme_color: '#090b12',
+          icons: [
+            {
+              src: iconUrl,
+              sizes: '512x512',
+              type: iconBlob.type || 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('dynamic-manifest');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+      }
+
+      async function triggerAppInstallFlow() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('🎉 DJ GOP Ovidiu Studio se instalează cu iconița ta!');
+          }
+          deferredInstallPrompt = null;
+          return;
+        }
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        if (isAndroid) {
+          showToast('📲 Android: Apasă meniul browserului (⋮) → „Adaugă pe ecranul de pornire” / „Instalează aplicația”');
+        } else {
+          showToast('📲 Windows (Chrome/Edge): Apasă pictograma „Instalează” din bara de adresă sau Meniu (⋮) → „Instalează DJ GOP Ovidiu Studio”');
+        }
+      }
+
+      document.getElementById('btn-install-app').addEventListener('click', triggerAppInstallFlow);
+      document.getElementById('btn-install-pwa-modal').addEventListener('click', triggerAppInstallFlow);
+
+      async function restoreCustomAuthorLogo() {
+        const logoBlob = await getBlobFromIDB('custom_author_logo');
+        if (logoBlob) {
+          const url = URL.createObjectURL(logoBlob);
+          headerCustomImg.src = url;
+          headerCustomImg.classList.remove('hidden');
+          headerDefaultSvg.classList.add('hidden');
+          modalCustomImg.src = url;
+          modalCustomImg.classList.remove('hidden');
+          modalDefaultSvg.classList.add('hidden');
+          await applyLauncherAndInstallIcons(logoBlob);
+        } else {
+          await applyLauncherAndInstallIcons(null);
+        }
+      }
+
+      document.getElementById('btn-author-logo').addEventListener('click', () => {
+        authorModal.classList.remove('hidden');
+      });
+
+      document.getElementById('author-modal-close').addEventListener('click', () => {
+        authorModal.classList.add('hidden');
+      });
+
+      authorModal.addEventListener('click', (e) => {
+        if (e.target === authorModal) authorModal.classList.add('hidden');
+      });
+
+      document.getElementById('btn-copy-author-phone').addEventListener('click', () => {
+        const tempInput = document.createElement('input');
+        tempInput.value = '+40 766 517 650';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('📋 Numărul +40 766 517 650 a fost copiat!');
+      });
+
+      document.getElementById('btn-set-custom-logo').addEventListener('click', () => {
+        document.getElementById('input-custom-logo').click();
+      });
+
+      document.getElementById('input-custom-logo').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        await saveBlobToIDB('custom_author_logo', file, { name: file.name });
+        const url = URL.createObjectURL(file);
+        headerCustomImg.src = url;
+        headerCustomImg.classList.remove('hidden');
+        headerDefaultSvg.classList.add('hidden');
+        modalCustomImg.src = url;
+        modalCustomImg.classList.remove('hidden');
+        modalDefaultSvg.classList.add('hidden');
+        await applyLauncherAndInstallIcons(file);
+        showToast('🖼️ Iconița de lansare și instalare a fost actualizată!');
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-test-sound').addEventListener('click', () => {
+        unlockAudioEngine();
+        triggerSfxPad(7);
+        showToast('🔊 Ieșirea audio este activă și deblocată!');
+      });
+
+      document.getElementById('btn-load-demo').addEventListener('click', () => loadDemoStudioContent());
+
+      document.getElementById('btn-export-backup').addEventListener('click', () => {
+        saveState();
+        const raw = localStorage.getItem(STORAGE_KEY) || '{}';
+        const blob = new Blob([raw], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `DJ_GOP_Ovi_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('💾 Backup JSON exportat!');
+      });
+
+      document.getElementById('btn-import-backup').addEventListener('click', () => {
+        document.getElementById('input-backup-json').click();
+      });
+
+      document.getElementById('input-backup-json').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          JSON.parse(text);
+          localStorage.setItem(STORAGE_KEY, text);
+          location.reload();
+        } catch (err) {
+          showToast('Fișier backup JSON invalid.');
+        }
+      });
+
+      // Drag and Drop on Decks & Playlist
+      [1, 2].forEach(d => {
+        const card = document.getElementById(`deck-card-${d}`);
+        card.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          card.classList.add('drag-over-target');
+        });
+        card.addEventListener('dragleave', () => card.classList.remove('drag-over-target'));
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          card.classList.remove('drag-over-target');
+          const trackId = e.dataTransfer.getData('text/track-id');
+          if (trackId) {
+            loadTrackIntoDeck(d, trackId, false);
+            showToast(`Piesă încărcată în Player ${d}`);
+          } else if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            addAudioFilesToTarget(e.dataTransfer.files, 'playlist');
+          }
+        });
+      });
+
+      const dropzone = document.getElementById('playlist-dropzone');
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('drag-over-target');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over-target'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('drag-over-target');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          addAudioFilesToTarget(e.dataTransfer.files, 'playlist');
+        }
+      });
+
+      // Live Clock in Header
+      function updateMasterClock() {
+        const clockEl = document.getElementById('master-live-clock');
+        if (clockEl) {
+          clockEl.textContent = new Date().toLocaleTimeString('ro-RO', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          });
+        }
+      }
+      setInterval(updateMasterClock, 1000);
+      updateMasterClock();
+
+      // Sync UI from restored state & Boot Studio
+      function syncUIFromState() {
+        document.getElementById('crossfader-range').value = state.crossfader;
+        document.getElementById('xfader-left-assign').value = String(state.xfaderLeft);
+        document.getElementById('xfader-right-assign').value = String(state.xfaderRight);
+        document.getElementById('automix-mode').value = String(state.autoMixSeconds);
+        document.getElementById('automix-status').textContent = state.autoMixSeconds > 0
+          ? `Auto-Mix activ (${state.autoMixSeconds}s)`
+          : 'Crossfade manual activ';
+
+        [1, 2].forEach(d => {
+          const dk = state.decks[d];
+          dk.trackGain = 1.0;
+          document.getElementById(`deck-vol-${d}`).value = Math.round(dk.baseVolume * 100);
+          document.getElementById(`deck-vol-val-${d}`).textContent = `${Math.round(dk.baseVolume * 100)}%`;
+          document.getElementById(`deck-rnd-${d}`).classList.toggle('mode-btn-active-cyan', dk.random);
+          document.getElementById(`deck-rep-${d}`).classList.toggle('mode-btn-active-cyan', dk.repeatList);
+          document.getElementById(`deck-rep1-${d}`).classList.toggle('mode-btn-active-purple', dk.repeatOne);
+          if (dk.trackId && state.playlist.some(t => t.id === dk.trackId)) {
+            loadTrackIntoDeck(d, dk.trackId, false);
+          }
+        });
+
+        document.getElementById('jingle-interval-min').value = state.jingleIntervalMin;
+        document.getElementById('jingle-countdown').textContent = formatTime(state.jingleRemainingSec);
+        document.getElementById('jingle-order-mode').textContent = state.jingleRandom ? '🔀Rnd' : '🔁Ord';
+        document.getElementById('jingle-duck-toggle').classList.toggle('mode-btn-active-cyan', state.autoDuckEnabled);
+        document.getElementById('jingle-vol').value = Math.round(state.jingleBaseVolume * 100);
+        document.getElementById('jingle-vol-val').textContent = `${Math.round(state.jingleBaseVolume * 100)}%`;
+
+        syncTargetDeckUI();
+        updateAllVolumes();
+        updatePriorityQueueUI();
+        updateTabCounts();
+        renderList();
+      }
+
+      window.onload = async function () {
+        await loadSavedState();
+        await restoreCustomAuthorLogo();
+        renderEqBandsUI();
+        updateEqSlotsHighlight();
+        syncDrawerVisibilityUI();
+        renderSfxPads();
+        syncUIFromState();
+        populateAudioOutputs();
+        startLightOrganAnimation();
+        startJingleScheduler();
+      };
+    })();
+  </script>
+</body>
+</html>

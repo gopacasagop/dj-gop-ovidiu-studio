@@ -1,0 +1,13 @@
+{
+  "appId": "com.djgopovidiu.studio",
+  "appName": "DJ GOP Ovidiu",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#090b12"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

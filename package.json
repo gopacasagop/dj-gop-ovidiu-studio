@@ -1,0 +1,15 @@
+{
+  "name": "dj-gop-ovidiu-studio",
+  "version": "1.0.0",
+  "description": "DJ GOP Ovidiu Studio - Player Multimedia 9:16 Android APK",
+  "scripts": {
+    "build": "echo \"Static web assets ready in www/\""
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
