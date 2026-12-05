@@ -44,9 +44,11 @@ jobs:
 
 
 
-      - name: Prepare Windows icon
+      - name: Prepare Windows 256x256 icon
 
-        run: mkdir build-resources && copy android-icons\icon_512.png build-resources\icon.png
+        shell: powershell
+
+        run: New-Item -ItemType Directory -Force -Path build-resources | Out-Null; Add-Type -AssemblyName System.Drawing; $img = [System.Drawing.Bitmap]::FromFile("android-icons/ic_launcher_xxxhdpi.png"); $bmp = New-Object System.Drawing.Bitmap($img, 256, 256); $bmp.Save("build-resources/icon.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose(); $img.Dispose()
 
 
 
