@@ -1,15 +1,51 @@
 {
-  "name": "dj-gop-ovidiu-studio",
-  "version": "1.0.0",
-  "description": "DJ GOP Ovidiu Studio - Player Multimedia 9:16 Android APK",
-  "scripts": {
-    "build": "echo \"Static web assets ready in www/\""
-  },
-  "dependencies": {
-    "@capacitor/core": "^6.1.2",
-    "@capacitor/android": "^6.1.2"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^6.1.2"
-  }
+"name": "dj-gop-ovidiu-studio",
+"version": "1.0.0",
+"description": "DJ GOP Ovidiu Studio - Player Multimedia 9:16 Windows & Android",
+"main": "electron-main.js",
+"scripts": {
+"start": "electron .",
+"build:win": "electron-builder --win portable nsis"
+},
+"dependencies": {
+"@capacitor/core": "^6.1.2",
+"@capacitor/android": "^6.1.2"
+},
+"devDependencies": {
+"@capacitor/cli": "^6.1.2",
+"electron": "^31.0.0",
+"electron-builder": "^24.13.3"
+},
+"build": {
+"appId": "com.djgopovidiu.studio",
+"productName": "DJ GOP Ovidiu Studio",
+"directories": {
+"output": "dist-win"
+},
+"files": [
+"electron-main.js",
+"www/**/*",
+"android-icons/**/*"
+],
+"win": {
+"target": [
+{
+"target": "portable",
+"arch": ["x64"]
+},
+{
+"target": "nsis",
+"arch": ["x64"]
+}
+],
+"icon": "build-resources/icon.ico"
+},
+"nsis": {
+"oneClick": false,
+"allowToChangeInstallationDirectory": true,
+"createDesktopShortcut": true,
+"createStartMenuShortcut": true,
+"shortcutName": "DJ GOP Ovidiu Studio"
+}
+}
 }
