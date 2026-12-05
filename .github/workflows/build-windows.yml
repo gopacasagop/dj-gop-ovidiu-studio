@@ -54,7 +54,7 @@ jobs:
 
       - name: Build Windows EXE (Portable & Installer)
 
-        run: npx electron-builder --win portable nsis --config.win.icon=build-resources/icon.png
+        run: npx electron-builder --win portable nsis --publish never --config.win.icon=build-resources/icon.png
 
 
 
