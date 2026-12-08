@@ -41,7 +41,7 @@ jobs:
             gradle wrapper
           fi
           chmod +x gradlew
-          ./gradlew assembleDebug --init-script <(cat << 'EOF'
+          cat << 'EOF' > init-kotlin.gradle
           allprojects {
             configurations.all {
               resolutionStrategy {
@@ -52,7 +52,8 @@ jobs:
             }
           }
           EOF
-          )
+          ./gradlew assembleDebug --init-script init-kotlin.gradle
+          rm -f init-kotlin.gradle
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
